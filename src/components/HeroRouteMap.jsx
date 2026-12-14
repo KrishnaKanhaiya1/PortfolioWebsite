@@ -27,18 +27,8 @@ export default function HeroRouteMap({ onNavigateStop }) {
 
     let rafId = 0;
     let start = null;
+    let bootTimer = 0;
     const durationMs = 9500;
-
-    if (!pointsCacheRef.current && pathRef.current) {
-      const el = pathRef.current;
-      const total = el.getTotalLength();
-      const samples = [];
-      for (let i = 0; i <= 120; i++) {
-        const pt = el.getPointAtLength((total * i) / 120);
-        samples.push({ x: Number(pt.x.toFixed(1)), y: Number(pt.y.toFixed(1)) });
-      }
-      pointsCacheRef.current = samples;
-    }
 
     const tick = (now) => {
       if (start === null) start = now;
@@ -48,13 +38,30 @@ export default function HeroRouteMap({ onNavigateStop }) {
       if (samples && markerEl) {
         const idx = Math.min(samples.length - 1, Math.floor(t * (samples.length - 1)));
         const pt = samples[idx];
-        markerEl.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+        markerEl.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0)`;
       }
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    // Wait for route draw + initial mobile paint before starting continuous marker rAF
+    bootTimer = window.setTimeout(() => {
+      if (!pointsCacheRef.current && pathRef.current) {
+        const el = pathRef.current;
+        const total = el.getTotalLength();
+        const samples = [];
+        for (let i = 0; i <= 90; i++) {
+          const pt = el.getPointAtLength((total * i) / 90);
+          samples.push({ x: Number(pt.x.toFixed(1)), y: Number(pt.y.toFixed(1)) });
+        }
+        pointsCacheRef.current = samples;
+      }
+      rafId = requestAnimationFrame(tick);
+    }, 1250);
+
+    return () => {
+      clearTimeout(bootTimer);
+      cancelAnimationFrame(rafId);
+    };
   }, [isPaused]);
 
   const activeChapter = CHAPTERS[activeIndex];
