@@ -1,19 +1,18 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Check, Copy, FileText, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, Copy, FileText } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { playDrawer } from '../utils/sound';
 import MagneticButton from './MagneticButton';
 
-export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
+export default function Footer({ onCopyEmail, emailCopied, onOpenBrief, resumeHref }) {
   const videoRef = useRef(null);
-  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+
   const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
   const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    v.playbackRate = 0.6;
+    if (v) v.playbackRate = 0.6;
   }, []);
 
   const links = [
@@ -24,16 +23,29 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
   ];
 
   return (
-    <footer id="contact" data-nav-theme="dark" className="cinema-footer">
+    <footer
+      id="contact"
+      className="cinema-footer"
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setSpot({
+          x: Math.round(((e.clientX - rect.left) / rect.width) * 100),
+          y: Math.round(((e.clientY - rect.top) / rect.height) * 100),
+          active: true,
+        });
+      }}
+      onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
+    >
       <video
         ref={videoRef}
+        className="footer-video"
         src={videoSrc}
         poster={posterSrc}
         autoPlay
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         aria-hidden="true"
         style={{
           position: 'absolute',
@@ -41,7 +53,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          opacity: 0.32,
+          opacity: 0.34,
           pointerEvents: 'none',
         }}
       />
@@ -52,156 +64,84 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          background: 'radial-gradient(circle at 50% 0%, rgba(7, 8, 11, 0.3), #07080B 86%)',
+          background: 'radial-gradient(circle at 50% 0%, rgba(5, 6, 8, 0.25), #050608 86%)',
         }}
       />
 
       <div
-        className="container"
+        aria-hidden="true"
         style={{
-          position: 'relative',
-          zIndex: 2,
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          opacity: spot.active ? 1 : 0,
+          transition: 'opacity 240ms ease',
+          background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, rgba(99, 140, 255, 0.16), transparent 65%)`,
         }}
-      >
+      />
+
+      <div className="container" style={{ position: 'relative', zIndex: 2, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 48 }}>
         <div>
-          <h2 className="footer-headline">Let&apos;s build something people keep open.</h2>
+          <h2 className="footer-headline">Let&apos;s build something unforgettable.</h2>
+          <p style={{ marginTop: 18, maxWidth: '46ch', fontSize: 16, lineHeight: 1.58, color: 'var(--ink-2)' }}>
+            Open for full-stack product engineering roles, internships, and technical conversations in Kochi or remote.
+          </p>
 
-        <p
-          style={{
-            margin: '0 0 34px',
-            maxWidth: '46ch',
-            fontSize: '16.5px',
-            lineHeight: 1.6,
-            color: 'rgba(255, 255, 255, 0.78)',
-          }}
-        >
-          Open to freelance product sprints, full-stack internships, and engineering conversations in
-          Kochi or remote.
-        </p>
+          <div style={{ marginTop: 30, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+            <MagneticButton>
+              <button
+                type="button"
+                onClick={onCopyEmail}
+                data-cursor="COPY"
+                data-testid="footer-copy-email"
+                className="btn-luminous pressable"
+                style={{ height: 46, padding: '0 22px', fontSize: 14.5 }}
+              >
+                {emailCopied ? <Check size={15} color="#10B981" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                <span>{emailCopied ? `Copied ${PROFILE.email}` : PROFILE.email}</span>
+              </button>
+            </MagneticButton>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '12px 14px',
-          }}
-        >
-          <MagneticButton>
-            <button
-              type="button"
-              onClick={onCopyEmail}
-              className="pressable"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                minHeight: '46px',
-                padding: '0 22px',
-                borderRadius: '999px',
-                background: '#FFFFFF',
-                color: '#0B0C0E',
-                fontSize: '14.5px',
-                fontWeight: 600,
-                letterSpacing: '-0.01em',
-              }}
-            >
-              {emailCopied ? (
-                <>
-                  <Check size={15} style={{ color: '#16A34A' }} aria-hidden="true" />
-                  <span>Copied {PROFILE.email}</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={14} aria-hidden="true" />
-                  <span>{PROFILE.email}</span>
-                </>
-              )}
+            <button type="button" onClick={onOpenBrief} className="btn-frosted pressable" style={{ height: 46 }}>
+              10s Brief
             </button>
-          </MagneticButton>
 
-          <button
-            type="button"
-            onClick={() => {
-              playDrawer();
-              onOpenBrief();
-            }}
-            className="footer-ghost-btn pressable"
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            <span>Evaluator Brief</span>
-          </button>
-
-          <MagneticButton>
-            <a
-              href={resumeHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-ghost-btn pressable"
-            >
-              <FileText size={15} aria-hidden="true" />
-              <span>Resume (PDF)</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </MagneticButton>
-
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: '18px',
-              marginLeft: '6px',
-            }}
-          >
-            {links.map((item) => (
+            <MagneticButton>
               <a
-                key={item.label}
-                href={item.href}
+                href={resumeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pressable"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  minHeight: '38px',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                  color: 'rgba(255, 255, 255, 0.82)',
-                }}
+                data-cursor="PDF ↗"
+                className="btn-frosted pressable"
+                style={{ height: 46 }}
               >
-                <span>{item.label}</span>
-                <ArrowUpRight size={13.5} aria-hidden="true" />
+                <FileText size={14.5} aria-hidden="true" />
+                <span>Resume (PDF)</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
               </a>
-            ))}
+            </MagneticButton>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginLeft: 4 }}>
+              {links.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 14, color: 'rgba(246,247,250,0.78)' }}
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight size={13.5} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-        </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px 24px',
-            marginTop: '64px',
-            paddingTop: '24px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.14)',
-            fontSize: '13.5px',
-            color: 'rgba(255, 255, 255, 0.62)',
-          }}
-        >
+        <div style={{ paddingTop: 22, borderTop: '1px solid var(--hairline)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: 'var(--ink-3)' }}>
           <span>{PROFILE.name} · B.Tech CSE, CUSAT Kochi</span>
-          <span className="font-mono" style={{ fontSize: '12px' }}>
-            Press ⌘K anywhere
-          </span>
+          <span className="font-mono">Press ⌘K anywhere</span>
         </div>
       </div>
     </footer>

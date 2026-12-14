@@ -1,36 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { isSoundEnabled, setSoundEnabled, subscribeSound, playTick, playDrawer } from '../utils/sound';
 
-export default function Navbar({ onOpenPalette, onOpenBrief }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [darkBand, setDarkBand] = useState(false);
-  const [soundOn, setSoundOn] = useState(isSoundEnabled);
-  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+export default function Navbar({ onOpenCmd, onOpenBrief, onNavigate, resumeHref }) {
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let rafId = 0;
-
-    const evaluateNavTheme = () => {
+    const updateProgress = () => {
       rafId = 0;
-      setScrolled(window.scrollY > 24);
-      const darkSections = document.querySelectorAll('[data-nav-theme="dark"]');
-      let isOverDark = false;
-      darkSections.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 34 && rect.bottom > 34) {
-          isOverDark = true;
-        }
-      });
-      setDarkBand(isOverDark);
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setProgress(Math.min(1, Math.max(0, window.scrollY / max)));
     };
-
     const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(evaluateNavTheme);
+      if (!rafId) rafId = requestAnimationFrame(updateProgress);
     };
-
-    evaluateNavTheme();
+    updateProgress();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
@@ -40,73 +26,78 @@ export default function Navbar({ onOpenPalette, onOpenBrief }) {
     };
   }, []);
 
-  useEffect(() => subscribeSound(setSoundOn), []);
-
-  const toggleSound = () => {
-    const next = !soundOn;
-    setSoundEnabled(next);
-    if (next) playTick();
-  };
-
   return (
-    <header
-      className={`site-nav ${scrolled ? 'scrolled' : ''} ${darkBand ? 'is-dark' : ''}`}
-      data-testid="site-nav"
-      data-dark-active={darkBand ? 'true' : 'false'}
-    >
-      <div className="container">
-        <nav className="nav-inner" aria-label="Primary navigation">
-          <a href="#top" className="nav-wordmark pressable">
+    <>
+      <div
+        className="scroll-progress-bar"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${progress})` }}
+      />
+
+      <header className="site-nav" data-testid="site-nav">
+        <div className="container nav-inner">
+          <a
+            href="#top"
+            className="nav-brand"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('top');
+            }}
+          >
             {PROFILE.name.toUpperCase()}
           </a>
 
-          <div className="nav-links-group">
-            <a href="#playground" className="nav-text-link pressable">
-              PLAYGROUND
-            </a>
-            <a href="#work" className="nav-text-link pressable">
-              DEEP DIVES
-            </a>
-            <a href="#experience" className="nav-text-link pressable">
-              EXPERIENCE
-            </a>
-          </div>
-
-          <div className="nav-right">
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-pressed={soundOn}
-              aria-label={soundOn ? 'Turn UI sound effects off' : 'Turn UI sound effects on'}
-              className={`nav-sound-btn pressable ${soundOn ? 'on' : ''}`}
-            >
-              {soundOn ? <Volume2 size={13.5} aria-hidden="true" /> : <VolumeX size={13.5} aria-hidden="true" />}
-              <span>Sound: {soundOn ? 'On' : 'Off'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                playTick();
-                onOpenPalette();
+          <nav aria-label="Primary" className="nav-links">
+            <a
+              href="#showcase"
+              className="nav-link"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('showcase');
               }}
+            >
+              Showcase
+            </a>
+            <a
+              href="#background"
+              className="nav-link"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('background');
+              }}
+            >
+              Background
+            </a>
+            <a
+              href="#contact"
+              className="nav-link"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('contact');
+              }}
+            >
+              Contact
+            </a>
+          </nav>
+
+          <div className="nav-actions">
+            <button
+              type="button"
+              onClick={onOpenCmd}
+              className="nav-kbd pressable"
+              aria-label="Open command palette"
               data-testid="nav-cmd-btn"
-              className="nav-cmd-btn pressable"
-              aria-label="Open command menu (Cmd or Ctrl + K)"
             >
               ⌘K
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                playDrawer();
-                onOpenBrief();
-              }}
+              onClick={onOpenBrief}
+              className="nav-brief-btn pressable"
               data-testid="nav-brief-btn"
-              className="nav-brief-pill pressable"
             >
-              Brief
+              10s Brief
             </button>
 
             <a
@@ -114,13 +105,14 @@ export default function Navbar({ onOpenPalette, onOpenBrief }) {
               target="_blank"
               rel="noopener noreferrer"
               className="nav-resume-pill pressable"
+              data-testid="nav-resume-link"
             >
               <span>Resume</span>
-              <ArrowUpRight size={13.5} strokeWidth={2.2} aria-hidden="true" />
+              <ArrowUpRight size={13} strokeWidth={2.2} aria-hidden="true" />
             </a>
           </div>
-        </nav>
-      </div>
-    </header>
+        </div>
+      </header>
+    </>
   );
 }

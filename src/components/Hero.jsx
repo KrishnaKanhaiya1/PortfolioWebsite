@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
@@ -7,114 +7,174 @@ import MagneticButton from './MagneticButton';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ onCopyEmail, emailCopied }) {
-  const heroRef = useRef(null);
-  const stageRef = useRef(null);
-  const videoRef = useRef(null);
+const CHAPTER_CHIPS = [
+  { idx: 0, label: '01 Arvo' },
+  { idx: 1, label: '02 SmartTour' },
+  { idx: 2, label: '03 Incentive' },
+  { idx: 3, label: '04 CoastGuard' },
+  { idx: 4, label: '05 ECU' },
+];
 
-  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChapter, resumeHref }) {
+  const heroRef = useRef(null);
+  const line1Ref = useRef(null);
+  const line2Ref = useRef(null);
+  const portalRef = useRef(null);
+  const videoRef = useRef(null);
+  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+
   const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
   const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
+
     const ctx = gsap.context(() => {
-      if (!reduced) {
-        gsap.from('.hero-line-inner', {
-          y: '105%',
-          duration: 0.85,
-          stagger: 0.1,
-          ease: 'power4.out',
-          delay: 0.12,
+      gsap.from('.hero-line-inner', {
+        y: '105%',
+        duration: 0.78,
+        stagger: 0.09,
+        ease: 'power4.out',
+      });
+
+      if (line1Ref.current && line2Ref.current) {
+        gsap.to(line1Ref.current, {
+          x: -26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
         });
+        gsap.to(line2Ref.current, {
+          x: 26,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+        });
+      }
 
-        if (stageRef.current && videoRef.current) {
+      if (portalRef.current && videoRef.current) {
+        if (window.innerWidth >= 768) {
           gsap.fromTo(
-            stageRef.current,
-            { scale: 1 },
+            portalRef.current,
+            { width: '88%' },
             {
-              scale: 1.028,
+              width: '100%',
               ease: 'none',
               scrollTrigger: {
-                trigger: stageRef.current,
+                trigger: portalRef.current,
                 start: 'top 78%',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-
-          gsap.fromTo(
-            videoRef.current,
-            { yPercent: -6 },
-            {
-              yPercent: 6,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: stageRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
+                end: 'center 28%',
                 scrub: 0.6,
               },
             }
           );
         }
+
+        gsap.fromTo(
+          videoRef.current,
+          { yPercent: -6 },
+          {
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: portalRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          }
+        );
       }
     }, heroRef);
 
     return () => ctx.revert();
   }, []);
 
+  const handlePortalPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpot({
+      x: Math.round(((e.clientX - rect.left) / rect.width) * 100),
+      y: Math.round(((e.clientY - rect.top) / rect.height) * 100),
+      active: true,
+    });
+  };
+
   return (
     <section id="top" ref={heroRef} className="hero-section">
       <div className="container">
-        {/* Top Meta Row */}
-        <div className="hero-top-meta">
-          <div className="hero-availability font-mono">
-            <span className="hero-dot" aria-hidden="true" />
-            <span>KOCHI, INDIA · OPEN FOR PRODUCT ENGINEERING &amp; INTERNSHIPS</span>
+        <div className="hero-meta-row">
+          <div className="hero-avail">
+            <span className="hero-pulse-dot" aria-hidden="true" />
+            <span>Kochi, India · Open for Product Engineering</span>
           </div>
+          <div className="hero-edu">CUSAT B.Tech CSE &apos;27 · 8.938 CGPA</div>
         </div>
 
-        {/* Monumental Display Headline with Embedded Live Video Pill Window */}
         <h1 className="hero-h1">
           <span className="hero-line-mask">
-            <span className="hero-line-inner">I design &amp; ship</span>
+            <span ref={line1Ref} className="hero-line-inner">
+              Software with
+            </span>
           </span>
           <span className="hero-line-mask">
-            <span className="hero-line-inner hero-line-with-pill">
-              <span>high-utility</span>
-              <span className="hero-inline-pill" aria-hidden="true">
-                <video
-                  src={videoSrc}
-                  poster={posterSrc}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                />
-              </span>
-              <span>software.</span>
+            <span ref={line2Ref} className="hero-line-inner">
+              kinetic precision.
             </span>
           </span>
         </h1>
 
-        {/* Clean 12-Column Lower Split */}
-        <div className="hero-lower-grid">
-          <div className="hero-lead-col">
-            <p className="hero-lead">
-              Turning messy real-world workflows into fast, obvious interfaces—backed by
-              deterministic backend and C++ systems.
-            </p>
-          </div>
+        <div className="hero-sub-row">
+          <p className="hero-subcaption">
+            Full-stack product engineer crafting resilient web apps, offline AI tools, and C++ systems.
+          </p>
 
-          <div className="hero-actions-col">
+          <div className="hero-cta-row">
             <MagneticButton>
-              <a href="#playground" className="btn-obsidian pressable">
-                <span>Explore the Dial</span>
-                <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
-              </a>
+              <button
+                type="button"
+                onClick={() => onJumpChapter(0)}
+                data-cursor="ENTER"
+                className="btn-luminous pressable"
+              >
+                <span>Enter Showcase</span>
+                <ArrowDown size={14} aria-hidden="true" />
+              </button>
+            </MagneticButton>
+
+            <MagneticButton>
+              <button
+                type="button"
+                onClick={onCopyEmail}
+                data-cursor="COPY"
+                data-testid="hero-copy-email"
+                className="btn-frosted pressable"
+              >
+                {emailCopied ? (
+                  <Check size={14} color="#10B981" aria-hidden="true" />
+                ) : (
+                  <Copy size={13.5} aria-hidden="true" />
+                )}
+                <span>{emailCopied ? 'Copied' : 'Copy Email'}</span>
+              </button>
+            </MagneticButton>
+
+            <MagneticButton>
+              <button
+                type="button"
+                onClick={onOpenBrief}
+                className="btn-frosted pressable"
+              >
+                10s Brief
+              </button>
             </MagneticButton>
 
             <MagneticButton>
@@ -122,37 +182,27 @@ export default function Hero({ onCopyEmail, emailCopied }) {
                 href={resumeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-hairline pressable"
+                data-cursor="PDF ↗"
+                className="btn-frosted pressable"
               >
-                <span>Resume (PDF)</span>
-                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+                <span>Resume</span>
+                <ArrowUpRight size={13.5} aria-hidden="true" />
               </a>
-            </MagneticButton>
-
-            <MagneticButton>
-              <button type="button" onClick={onCopyEmail} className="btn-hairline pressable">
-                {emailCopied ? (
-                  <>
-                    <Check size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
-                    <span>Copied email</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={13.5} style={{ color: 'var(--ink-secondary)' }} aria-hidden="true" />
-                    <span>{PROFILE.email}</span>
-                  </>
-                )}
-              </button>
             </MagneticButton>
           </div>
         </div>
 
-        {/* Scroll-Expanding Hero Cinema Frame */}
-        <div className="hero-stage-outer">
-          <div ref={stageRef} className="hero-cinema-stage">
+        <div className="hero-portal-outer">
+          <div
+            ref={portalRef}
+            className="hero-portal"
+            data-cursor="PLAY"
+            onPointerMove={handlePortalPointerMove}
+            onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
+          >
             <video
               ref={videoRef}
-              className="hero-video-layer"
+              className="hero-portal-video"
               src={videoSrc}
               poster={posterSrc}
               autoPlay
@@ -162,16 +212,34 @@ export default function Hero({ onCopyEmail, emailCopied }) {
               preload="auto"
               aria-hidden="true"
             />
-            <div className="stage-vignette" aria-hidden="true" />
+            <div className="hero-portal-vignette" aria-hidden="true" />
+            <div
+              className="hero-portal-spotlight"
+              aria-hidden="true"
+              style={{
+                opacity: spot.active ? 1 : 0,
+                background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(99, 140, 255, 0.20), transparent 65%)`,
+              }}
+            />
 
-            <div className="hero-cinema-footer">
-              <span className="hero-cinema-note">
-                5 shipped systems · Interactive product studio below
+            <div className="hero-portal-hud">
+              <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.07em', color: 'rgba(246,247,250,0.78)' }}>
+                5 PLAYABLE SYSTEMS BELOW
               </span>
-              <a href="#manifesto" className="hero-scroll-cue pressable">
-                <span>Scroll to enter</span>
-                <ArrowDown size={13.5} aria-hidden="true" />
-              </a>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {CHAPTER_CHIPS.map((chip) => (
+                  <button
+                    key={chip.idx}
+                    type="button"
+                    onClick={() => onJumpChapter(chip.idx)}
+                    className="portal-chip pressable"
+                    data-testid={`hero-chip-${chip.idx}`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

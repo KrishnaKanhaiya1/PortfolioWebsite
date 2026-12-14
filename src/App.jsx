@@ -4,43 +4,41 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
-import Preloader from './components/Preloader';
+import { PROFILE } from './data/portfolio';
+import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import ManifestoBand from './components/ManifestoBand';
-import ProductDial from './components/ProductDial';
-import WorkShowcase from './components/WorkShowcase';
+import HorizontalShowcase from './components/HorizontalShowcase';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
-import CommandPalette from './components/CommandPalette';
 import EvaluatorBriefModal, { BRIEF_SUMMARY_TEXT } from './components/EvaluatorBriefModal';
-import { PROFILE } from './data/portfolio';
-import { playConfirm } from './utils/sound';
+import CommandPalette from './components/CommandPalette';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const RESUME_HREF = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+
 export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
-  const [paletteOpen, setPaletteOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [emailCopied, setEmailCopied] = useState(false);
   const [summaryCopied, setSummaryCopied] = useState(false);
-  const toastTimerRef = useRef(null);
+
   const lenisRef = useRef(null);
+  const showcaseRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return undefined;
 
-    const lenis = new Lenis({
-      lerp: 0.1,
-      smoothWheel: true,
-    });
+    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenisRef.current = lenis;
-
     lenis.on('scroll', ScrollTrigger.update);
+
     const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -55,15 +53,15 @@ export default function App() {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (selectedProject || briefOpen || paletteOpen) lenis.stop();
+    if (selectedProject || briefOpen || cmdOpen) lenis.stop();
     else lenis.start();
-  }, [selectedProject, briefOpen, paletteOpen]);
+  }, [selectedProject, briefOpen, cmdOpen]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        setCmdOpen((p) => !p);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -80,46 +78,77 @@ export default function App() {
       setToastMsg('');
       setEmailCopied(false);
       setSummaryCopied(false);
-    }, 2500);
+    }, 2400);
   }, []);
 
   const handleCopyEmail = useCallback(() => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(PROFILE.email).catch(() => {});
-    }
-    playConfirm();
+    navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
     setEmailCopied(true);
     setSummaryCopied(false);
-    showToast('Copied email to clipboard');
+    showToast(`Copied ${PROFILE.email}`);
   }, [showToast]);
 
   const handleCopySummary = useCallback(() => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(BRIEF_SUMMARY_TEXT).catch(() => {});
-    }
-    playConfirm();
+    navigator.clipboard?.writeText(BRIEF_SUMMARY_TEXT).catch(() => {});
     setSummaryCopied(true);
     setEmailCopied(false);
-    showToast('Copied 5-line candidate summary');
+    showToast('Copied 5-line summary to clipboard');
   }, [showToast]);
+
+  const scrollToY = useCallback((targetY) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, { duration: 0.9 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+    }
+  }, []);
+
+  const handleNavigate = useCallback(
+    (id) => {
+      if (id === 'top') {
+        scrollToY(0);
+        return;
+      }
+      const el = document.getElementById(id);
+      if (!el) return;
+      const offset = id === 'showcase' ? 0 : -64;
+      const top = el.getBoundingClientRect().top + window.scrollY + offset;
+      scrollToY(top);
+    },
+    [scrollToY]
+  );
+
+  const handleJumpChapter = useCallback((idx) => {
+    showcaseRef.current?.jumpTo(idx);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
-      <Preloader />
+      <div className="cinema-grain" aria-hidden="true" />
+      <CustomCursor />
 
       <Navbar
-        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenCmd={() => setCmdOpen(true)}
         onOpenBrief={() => setBriefOpen(true)}
+        onNavigate={handleNavigate}
+        resumeHref={RESUME_HREF}
       />
 
       <main>
         <Hero
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
+          onOpenBrief={() => setBriefOpen(true)}
+          onJumpChapter={handleJumpChapter}
+          resumeHref={RESUME_HREF}
         />
-        <ManifestoBand />
-        <ProductDial onOpenCaseStudy={setSelectedProject} />
-        <WorkShowcase onOpenCaseStudy={setSelectedProject} />
+
+        <HorizontalShowcase
+          ref={showcaseRef}
+          onOpenCaseStudy={setSelectedProject}
+          onScrollTo={scrollToY}
+        />
+
         <ExperienceSection />
       </main>
 
@@ -127,9 +156,13 @@ export default function App() {
         onCopyEmail={handleCopyEmail}
         emailCopied={emailCopied}
         onOpenBrief={() => setBriefOpen(true)}
+        resumeHref={RESUME_HREF}
       />
 
-      <CaseStudyDrawer project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <CaseStudyDrawer
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
 
       <EvaluatorBriefModal
         open={briefOpen}
@@ -137,22 +170,23 @@ export default function App() {
         onCopySummary={handleCopySummary}
         summaryCopied={summaryCopied}
         onCopyEmail={handleCopyEmail}
+        resumeHref={RESUME_HREF}
       />
 
-      {paletteOpen && (
-        <CommandPalette
-          onClose={() => setPaletteOpen(false)}
-          onCopyEmail={handleCopyEmail}
-          emailCopied={emailCopied}
-          onOpenBrief={() => setBriefOpen(true)}
-          onCopySummary={handleCopySummary}
-          onOpenCaseStudy={setSelectedProject}
-        />
-      )}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onJumpChapter={handleJumpChapter}
+        onOpenCaseStudy={setSelectedProject}
+        onOpenBrief={() => setBriefOpen(true)}
+        onCopyEmail={handleCopyEmail}
+        onCopySummary={handleCopySummary}
+        resumeHref={RESUME_HREF}
+      />
 
       {toastMsg && (
-        <div className="toast-pill" role="status" aria-live="polite">
-          <Check size={15} style={{ color: '#4ADE80' }} aria-hidden="true" />
+        <div className="toast-pill" role="status" aria-live="polite" data-testid="toast-pill">
+          <Check size={14} color="#10B981" aria-hidden="true" />
           <span>{toastMsg}</span>
         </div>
       )}

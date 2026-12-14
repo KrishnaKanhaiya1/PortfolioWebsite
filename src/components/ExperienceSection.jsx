@@ -1,213 +1,129 @@
-import { CAPABILITIES, PROFILE } from '../data/portfolio';
+import { useState } from 'react';
+import { motion as Motion, AnimatePresence } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
 
-const EXPERIENCE_ENTRIES = [
+const MARQUEE_CREDENTIALS =
+  "CUSAT B.TECH CSE 8.94 CGPA · 1ST PLACE ZYFER & HACKATHENA · GOOGLE THE BIG CODE SEMI-FINALIST · CODEFORCES SPECIALIST 1422 · NTSE & INSPIRE SCHOLAR · IET SCHOLARSHIP RUNNER-UP · ";
+
+const LEDGER = [
   {
     org: 'Edu-Learning Spaze',
     role: 'Software Engineering Intern',
     period: 'May 2026 – Present',
-    context: 'Smart Textbook Web Platform · React, Next.js, REST APIs, SQL',
     points: [
-      {
-        lead: 'Study Plan Engine:',
-        body: 'Owned the SQL CRUD APIs and interactive frontend scheduling UI end-to-end.',
-      },
-      {
-        lead: 'Onboarding & Dev Velocity:',
-        body: 'Built a step-by-step animated walkthrough and API mocking layer so frontend and backend shipped in parallel.',
-      },
-      {
-        lead: 'SSR Stability:',
-        body: 'Eliminated hydration and runtime crashes by isolating browser-only APIs from server renders.',
-      },
+      'Owned the Study Plan SQL CRUD APIs and interactive scheduling UI end-to-end.',
+      'Built an animated onboarding flow, API mocking layer, and eliminated SSR hydration crashes.',
     ],
   },
   {
     org: 'Infosys',
     role: 'Backend Developer Intern',
-    period: 'Sep 2025 – Nov 2025',
-    context: 'Backend Services & Python Data Pipelines',
+    period: 'Sep – Nov 2025',
     points: [
-      {
-        lead: 'Routing & Mapping Layer:',
-        body: 'Engineered deterministic payload routing that translated raw system categories into structured API responses.',
-      },
-      {
-        lead: 'Automated Data Pipelines:',
-        body: 'Built Python file I/O scripts to clean large datasets and partition output directories reliably.',
-      },
+      'Engineered deterministic payload routing translating system categories into structured API responses.',
+      'Automated large dataset cleaning and directory partitioning with Python file I/O pipelines.',
     ],
   },
   {
     org: 'VaultofCodes',
     role: 'Web Development Intern',
-    period: 'Jun 2025 – Jul 2025',
-    context: 'Frontend Components & Web Interfaces',
+    period: 'Jun – Jul 2025',
     points: [
-      {
-        lead: null,
-        body: 'Built responsive frontend components and web interfaces during a 2-month web development internship.',
-      },
+      'Built responsive frontend components and web interfaces during a 2-month internship.',
     ],
   },
 ];
 
-const HONORS_LIST = [
-  { label: 'Hackathons', text: 'HackAthena & Zyfer 1st Place' },
-  { label: 'Google', text: "Google The Big Code '26 Semi-Finalist" },
-  { label: 'IET Award', text: 'IET India Scholarship Semi-Final Runner-Up' },
-  { label: 'Algorithms', text: 'Codeforces Specialist · 500+ DSA solved' },
-  { label: 'National Scholars', text: 'NTSE & DST INSPIRE Scholar · PRMO Qualifier' },
+const HONORS_AND_STACK = [
+  '1st Place · Zyfer & HackAthena',
+  "Google The Big Code '26 Semi-Finalist",
+  'Codeforces Specialist (1422) · 500+ DSA',
+  'IET India Scholarship Rank 2',
+  'NTSE & INSPIRE Scholar · PRMO',
+  'React 19 · Next.js · TypeScript · Node.js · PostgreSQL · Prisma · C++17 · POSIX · Python',
 ];
 
 export default function ExperienceSection() {
+  const [openIdx, setOpenIdx] = useState(0);
+
   return (
-    <section id="experience" className="exp-section">
-      <div className="container">
-        <div className="section-header-row">
-          <h2 className="section-h2">Experience &amp; Recognition</h2>
-          <p className="section-subtitle">{PROFILE.education}</p>
+    <section id="background" className="exp-section" aria-label="Experience and Credentials">
+      <div className="marquee-band" aria-hidden="true">
+        <div className="marquee-track">
+          <span className="marquee-item">{MARQUEE_CREDENTIALS}</span>
+          <span className="marquee-item">{MARQUEE_CREDENTIALS}</span>
+        </div>
+      </div>
+
+      <div className="exp-wrap">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.8rem, 3.2vw, 2.5rem)', fontWeight: 600, letterSpacing: '-0.035em', color: '#FFFFFF' }}>
+            Experience &amp; Background
+          </h2>
+          <span className="font-mono" style={{ fontSize: 12, color: 'var(--ink-2)' }}>
+            CUSAT Kochi · B.Tech CSE &apos;27
+          </span>
         </div>
 
-        <div className="exp-split-grid">
-          <div>
-            <div
-              className="font-mono"
-              style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
-            >
-              INTERNSHIPS
-            </div>
-
-            <div>
-              {EXPERIENCE_ENTRIES.map((item) => (
-                <article key={`${item.org}-${item.period}`} className="exp-entry">
-                  <div className="exp-entry-head">
-                    <div>
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-display)',
-                          fontSize: '18.5px',
-                          fontWeight: 600,
-                          letterSpacing: '-0.02em',
-                          color: 'var(--ink-primary)',
-                        }}
-                      >
-                        {item.org}
-                      </span>
-                      <span
-                        style={{
-                          marginLeft: '10px',
-                          fontSize: '15px',
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        {item.role}
-                      </span>
-                    </div>
-
-                    <span
-                      className="font-mono"
-                      style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
-                    >
-                      {item.period}
-                    </span>
-                  </div>
-
-                  <p
-                    style={{
-                      margin: '0 0 12px',
-                      fontSize: '13.5px',
-                      color: 'var(--ink-muted)',
-                    }}
-                  >
-                    {item.context}
-                  </p>
-
-                  <div style={{ display: 'grid', gap: '8px' }}>
-                    {item.points.map((pt) => (
-                      <p
-                        key={pt.body}
-                        style={{
-                          margin: 0,
-                          fontSize: '15px',
-                          lineHeight: 1.56,
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        {pt.lead && (
-                          <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
-                            {pt.lead}{' '}
-                          </strong>
-                        )}
-                        {pt.body}
-                      </p>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gap: '40px', alignContent: 'start' }}>
-            <div>
-              <div
-                className="font-mono"
-                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
-              >
-                HONORS &amp; CREDENTIALS
-              </div>
-
-              <div>
-                {HONORS_LIST.map((honor) => (
-                  <div key={honor.label} className="honor-row">
-                    <span
-                      className="font-mono"
-                      style={{ fontSize: '11.5px', color: 'var(--ink-muted)' }}
-                    >
-                      {honor.label}
-                    </span>
-                    <span style={{ fontSize: '15px', color: 'var(--ink-primary)', fontWeight: 500 }}>
-                      {honor.text}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div
-                className="font-mono"
-                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '12px' }}
-              >
-                CAPABILITY INDEX
-              </div>
-
-              <div style={{ display: 'grid', gap: '12px' }}>
-                <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '12px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                    Product, UI &amp; AI
-                  </div>
-                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
-                    {CAPABILITIES[0].items} · {CAPABILITIES[2].items}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    borderTop: '1px solid var(--rule-light)',
-                    borderBottom: '1px solid var(--rule-light)',
-                    padding: '12px 0',
-                  }}
+        <div>
+          {LEDGER.map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div key={item.org} className="exp-row">
+                <button
+                  type="button"
+                  onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                  aria-expanded={isOpen}
+                  className="exp-trigger"
                 >
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                    Backend, Data &amp; Systems
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}>
+                    <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 600, color: '#FFFFFF' }}>
+                      {item.org}
+                    </span>
+                    <span style={{ fontSize: 14.5, color: 'var(--ink-2)' }}>{item.role}</span>
                   </div>
-                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
-                    {CAPABILITIES[1].items} · {CAPABILITIES[3].items}
+
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <span className="font-mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>{item.period}</span>
+                    <ChevronDown
+                      size={15}
+                      color="var(--ink-2)"
+                      aria-hidden="true"
+                      style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 180ms var(--ease-out)' }}
+                    />
                   </div>
-                </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <Motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <ul style={{ paddingBottom: 18, paddingLeft: 4, display: 'grid', gap: 6 }}>
+                        {item.points.map((pt) => (
+                          <li key={pt} style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+                            — {pt}
+                          </li>
+                        ))}
+                      </ul>
+                    </Motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
-          </div>
+            );
+          })}
+        </div>
+
+        <div className="honors-pill-row">
+          {HONORS_AND_STACK.map((chip) => (
+            <span key={chip} className="honor-chip">
+              {chip}
+            </span>
+          ))}
         </div>
       </div>
     </section>

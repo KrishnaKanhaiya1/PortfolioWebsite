@@ -43,24 +43,17 @@ export default function CaseStudyDrawer({ project, onClose }) {
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.85 }}
             className="drawer-sheet"
           >
             <div className="drawer-header">
               <div style={{ minWidth: 0, flex: '1 1 auto' }}>
-                <div className="font-mono" style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>
+                <div className="font-mono" style={{ fontSize: 11.5, color: '#6A6D77' }}>
                   {project.index} · {project.category}
                 </div>
                 <h2
                   id="drawer-heading"
-                  style={{
-                    margin: '2px 0 0',
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '22px',
-                    fontWeight: 600,
-                    letterSpacing: '-0.025em',
-                    color: 'var(--ink-primary)',
-                  }}
+                  style={{ margin: '2px 0 0', fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', color: '#101114' }}
                 >
                   {project.name}
                 </h2>
@@ -73,101 +66,58 @@ export default function CaseStudyDrawer({ project, onClose }) {
                 aria-label="Close case study drawer"
                 className="drawer-close-btn pressable"
               >
-                <X size={18} strokeWidth={1.8} />
+                <X size={17} strokeWidth={1.8} />
               </button>
             </div>
 
-            <div className="drawer-scroll-area">
-              <div style={{ minWidth: 0 }}>
-                <p
-                  style={{
-                    margin: '0 0 16px',
-                    fontSize: '16px',
-                    lineHeight: 1.62,
-                    color: 'var(--ink-primary)',
-                  }}
-                >
-                  {project.summary}
-                </p>
+            <div className="drawer-body">
+              <p style={{ fontSize: 15.5, lineHeight: 1.62, color: '#101114' }}>
+                {project.summary}
+              </p>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="font-mono"
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '999px',
-                        fontSize: '11.5px',
-                        background: '#F6F5F1',
-                        border: '1px solid var(--rule-light)',
-                        color: 'var(--ink-secondary)',
-                      }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono"
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      fontSize: 11.5,
+                      background: '#FFFFFF',
+                      border: '1px solid var(--hairline-daylight)',
+                      color: '#4A4D56',
+                    }}
+                  >
+                    {tech}
+                  </span>
+                ))}
               </div>
 
-              <section className="drawer-divider-block">
-                <h3
-                  style={{
-                    margin: '0 0 8px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: 'var(--ink-muted)',
-                  }}
-                >
+              <section style={{ paddingTop: 16, borderTop: '1px solid var(--hairline-daylight)' }}>
+                <h3 className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#6A6D77', textTransform: 'uppercase', marginBottom: 6 }}>
                   User &amp; Hard Constraint
                 </h3>
-                <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.64, color: 'var(--ink-secondary)' }}>
-                  {project.userConstraint}
-                </p>
+                <p style={{ fontSize: 14.5, lineHeight: 1.62, color: '#4A4D56' }}>{project.userConstraint}</p>
               </section>
 
-              <section className="drawer-divider-block">
-                <h3
-                  style={{
-                    margin: '0 0 8px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: 'var(--ink-muted)',
-                  }}
-                >
+              <section style={{ paddingTop: 16, borderTop: '1px solid var(--hairline-daylight)' }}>
+                <h3 className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#6A6D77', textTransform: 'uppercase', marginBottom: 6 }}>
                   Rejected Option &amp; Trade-Off Accepted
                 </h3>
-                <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.64, color: 'var(--ink-secondary)' }}>
-                  {project.rejectedTradeOff}
-                </p>
+                <p style={{ fontSize: 14.5, lineHeight: 1.62, color: '#4A4D56' }}>{project.rejectedTradeOff}</p>
               </section>
 
-              <section className="drawer-divider-block">
-                <h3
-                  style={{
-                    margin: '0 0 8px',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    color: 'var(--ink-muted)',
-                  }}
-                >
+              <section style={{ paddingTop: 16, borderTop: '1px solid var(--hairline-daylight)' }}>
+                <h3 className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#6A6D77', textTransform: 'uppercase', marginBottom: 6 }}>
                   What I&apos;d Change Next
                 </h3>
-                <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.64, color: 'var(--ink-secondary)' }}>
-                  {project.nextChange}
-                </p>
+                <p style={{ fontSize: 14.5, lineHeight: 1.62, color: '#4A4D56' }}>{project.nextChange}</p>
               </section>
 
               {project.architectureCode && (
-                <section className="drawer-divider-block">
-                  <h3
-                    style={{
-                      margin: '0 0 10px',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: 'var(--ink-muted)',
-                    }}
-                  >
+                <section style={{ paddingTop: 16, borderTop: '1px solid var(--hairline-daylight)' }}>
+                  <h3 className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#6A6D77', textTransform: 'uppercase', marginBottom: 6 }}>
                     Verified Core Logic
                   </h3>
                   <pre className="drawer-code">
@@ -178,7 +128,7 @@ export default function CaseStudyDrawer({ project, onClose }) {
             </div>
 
             <div className="drawer-footer">
-              {project.liveUrl ? (
+              {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
@@ -186,16 +136,24 @@ export default function CaseStudyDrawer({ project, onClose }) {
                   onMouseEnter={() => prewarmUrl(project.liveUrl)}
                   onFocus={() => prewarmUrl(project.liveUrl)}
                   data-testid="drawer-live-btn"
-                  className="btn-obsidian pressable"
-                  style={{ flex: '1 1 160px' }}
+                  style={{
+                    flex: '1 1 160px',
+                    height: 42,
+                    padding: '0 18px',
+                    borderRadius: 999,
+                    background: '#101114',
+                    color: '#FFFFFF',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                  }}
                 >
                   <span>Open Live App</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
-              ) : (
-                <span style={{ fontSize: '13.5px', color: 'var(--ink-muted)' }}>
-                  POSIX C++17 CLI System
-                </span>
               )}
 
               <a
@@ -203,8 +161,21 @@ export default function CaseStudyDrawer({ project, onClose }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="drawer-source-btn"
-                className="btn-hairline pressable"
-                style={!project.liveUrl ? { flex: '1 1 180px' } : undefined}
+                style={{
+                  flex: project.liveUrl ? undefined : '1 1 180px',
+                  height: 42,
+                  padding: '0 18px',
+                  borderRadius: 999,
+                  background: '#FFFFFF',
+                  border: '1px solid var(--hairline-daylight)',
+                  color: '#101114',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  fontSize: 13.5,
+                  fontWeight: 500,
+                }}
               >
                 <span>Source Code</span>
                 <ArrowUpRight size={14} aria-hidden="true" />
