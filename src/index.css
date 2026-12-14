@@ -2141,11 +2141,17 @@ div[id] {
   .cmd-trigger-btn:hover,
   .icon-btn:hover,
   .btn-secondary:hover,
-  .sim-seg-btn:hover,
-  .route-stop-pill:hover,
+  .sim-seg-btn:not(.active):hover,
+  .route-stop-pill:not(.active):hover,
   .quick-stop-link:hover {
     border-color: var(--border-strong);
     color: var(--text);
+  }
+
+  .sim-seg-btn.active:hover {
+    background: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover);
+    color: var(--btn-primary-text);
   }
 
   .btn-primary:hover,
