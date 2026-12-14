@@ -13,6 +13,7 @@ import {
   Shield,
   Wifi,
 } from 'lucide-react';
+import { playConfirm, playTick } from '../utils/sound';
 
 /* ============================================================================
    01. ARVO FRONTDESK — Bright Daylight Linear Support Workspace
@@ -28,15 +29,23 @@ export function ArvoStageArtifact() {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
     if (raceState === 'settled') {
+      playTick();
       setRaceState('idle');
       return;
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      playConfirm();
       setRaceState('settled');
       return;
     }
+    playTick();
     setRaceState('claiming');
-    timersRef.current.push(setTimeout(() => setRaceState('settled'), 260));
+    timersRef.current.push(
+      setTimeout(() => {
+        playConfirm();
+        setRaceState('settled');
+      }, 260)
+    );
   };
 
   const queueItems = [
@@ -194,7 +203,10 @@ export function ArvoStageArtifact() {
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setSlaMode(opt.id)}
+                    onClick={() => {
+                      playTick();
+                      setSlaMode(opt.id);
+                    }}
                     className={`light-seg-btn pressable ${active ? 'active' : ''}`}
                   >
                     {active && (
@@ -393,8 +405,10 @@ export function ArvoStageArtifact() {
 const KERALA_DAYS = {
   1: {
     routeTitle: 'Kochi -> Munnar · 128 km',
+    telemetry: '128 km · 4h 10m',
     marker: { cx: 196, cy: 76 },
     pathProgress: 0.66,
+    activePathD: 'M 54 68 Q 92 48 122 58 Q 162 72 196 76',
     stops: [
       { time: '08:30', name: 'Kochi Coastal Start', status: 'Route Ready' },
       { time: '12:15', name: 'Athirappilly Falls', status: 'Weather Synced' },
@@ -403,8 +417,10 @@ const KERALA_DAYS = {
   },
   2: {
     routeTitle: 'Munnar -> Alleppey · 172 km',
+    telemetry: '172 km · 4h 45m',
     marker: { cx: 118, cy: 176 },
     pathProgress: 1,
+    activePathD: 'M 196 76 Q 178 134 118 176',
     stops: [
       { time: '08:30', name: 'High Range Descent', status: 'Route Ready' },
       { time: '12:15', name: 'Kuttanad Backwaters', status: 'Weather Synced' },
@@ -456,20 +472,41 @@ export function SmartTourStageArtifact() {
           style={{ width: '100%', height: 'auto', display: 'block' }}
           aria-label="Kerala route map across Kochi, Athirappilly, Munnar, and Alleppey"
         >
-          {/* Subtle Topographic Contours */}
-          <g fill="none" stroke="rgba(16, 62, 42, 0.11)" strokeWidth="1">
+          <defs>
+            <radialGradient id="munnarHillWash" cx="72%" cy="38%" r="48%">
+              <stop offset="0%" stopColor="rgba(22, 163, 74, 0.16)" />
+              <stop offset="100%" stopColor="rgba(22, 163, 74, 0)" />
+            </radialGradient>
+            <linearGradient id="arabianSeaWash" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(14, 116, 144, 0.14)" />
+              <stop offset="100%" stopColor="rgba(14, 116, 144, 0)" />
+            </linearGradient>
+          </defs>
+
+          {/* Arabian Sea Coastline Wash on West */}
+          <path
+            d="M 0 0 L 52 0 C 46 58, 60 112, 74 156 C 82 180, 96 196, 114 210 L 0 210 Z"
+            fill="url(#arabianSeaWash)"
+          />
+
+          {/* Soft Munnar Western Ghats Highland Wash */}
+          <circle cx="196" cy="78" r="78" fill="url(#munnarHillWash)" />
+
+          {/* Topographic Elevation Contours */}
+          <g fill="none" stroke="rgba(16, 85, 56, 0.14)" strokeWidth="1.1">
             <path d="M12,185 C62,155 78,108 118,86 C158,64 218,88 268,42" />
             <path d="M22,202 C82,168 102,124 148,102 C192,80 232,102 274,64" />
-            <path d="M150,28 C196,42 230,74 260,118" />
+            <path d="M142,20 C192,34 228,68 262,118" />
+            <path d="M168,14 C210,28 242,58 272,96" />
             <path d="M18,74 C54,90 78,118 82,158" />
           </g>
 
-          {/* Arabian Sea Coastline subtle curve on west */}
+          {/* Arabian Sea Coastline Stroke */}
           <path
             d="M 48 16 C 44 64, 58 112, 72 156 C 80 180, 96 196, 114 205"
             fill="none"
-            stroke="rgba(14, 116, 144, 0.2)"
-            strokeWidth="2.5"
+            stroke="rgba(14, 116, 144, 0.24)"
+            strokeWidth="2.4"
           />
 
           {/* Base Dashed Trail: Kochi -> Athirappilly -> Munnar -> Alleppey */}
@@ -515,18 +552,52 @@ export function SmartTourStageArtifact() {
             </g>
           ))}
 
-          {/* Animated Traveler Marker */}
+          {/* Gliding Glowing Traveler Marker along active route */}
+          <circle r="10" fill="rgba(22, 163, 74, 0.24)">
+            <animateMotion dur="3.8s" repeatCount="indefinite" path={data.activePathD} />
+          </circle>
+          <circle r="5" fill="#16A34A" stroke="#FFFFFF" strokeWidth="2">
+            <animateMotion dur="3.8s" repeatCount="indefinite" path={data.activePathD} />
+          </circle>
+
+          {/* Active Destination Highlight Marker */}
           <Motion.circle
             cx={data.marker.cx}
             cy={data.marker.cy}
             animate={{ cx: data.marker.cx, cy: data.marker.cy }}
             transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
-            r="7"
-            fill="#16A34A"
+            r="6.5"
+            fill="#15803D"
             stroke="#FFFFFF"
-            strokeWidth="2.5"
+            strokeWidth="2.4"
           />
         </svg>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: '8px',
+          }}
+        >
+          <span
+            className="font-mono"
+            style={{
+              fontSize: '11px',
+              padding: '3px 9px',
+              borderRadius: '999px',
+              background: '#EEF5F0',
+              color: '#166534',
+              border: '1px solid rgba(21, 128, 61, 0.16)',
+            }}
+          >
+            {data.telemetry}
+          </span>
+          <span className="font-mono" style={{ fontSize: '10.5px', color: '#4B6358' }}>
+            Elev. 1,600m
+          </span>
+        </div>
       </div>
 
       {/* Right 45%: Daylight Apple/Flighty White Itinerary Card */}
@@ -563,7 +634,10 @@ export function SmartTourStageArtifact() {
 
           <button
             type="button"
-            onClick={() => setAirplaneMode((v) => !v)}
+            onClick={() => {
+              playTick();
+              setAirplaneMode((v) => !v);
+            }}
             className="pressable"
             style={{
               display: 'inline-flex',
@@ -602,7 +676,10 @@ export function SmartTourStageArtifact() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setDay(item.id)}
+                  onClick={() => {
+                    playTick();
+                    setDay(item.id);
+                  }}
                   className={`light-seg-btn pressable ${active ? 'active' : ''}`}
                 >
                   {active && (
@@ -749,7 +826,10 @@ export function IncentiveStageArtifact() {
             <button
               key={slab.id}
               type="button"
-              onClick={() => setUnits(slab.min)}
+              onClick={() => {
+                playTick();
+                setUnits(slab.min);
+              }}
               className="pressable"
               style={{
                 display: 'flex',
@@ -808,7 +888,10 @@ export function IncentiveStageArtifact() {
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <button
           type="button"
-          onClick={() => setUnits((u) => Math.max(1, u - 1))}
+          onClick={() => {
+            playTick();
+            setUnits((u) => Math.max(1, u - 1));
+          }}
           aria-label="Decrease units sold"
           className="pressable"
           style={{
@@ -838,7 +921,10 @@ export function IncentiveStageArtifact() {
 
         <button
           type="button"
-          onClick={() => setUnits((u) => Math.min(15, u + 1))}
+          onClick={() => {
+            playTick();
+            setUnits((u) => Math.min(15, u + 1));
+          }}
           aria-label="Increase units sold"
           className="pressable"
           style={{
@@ -973,9 +1059,21 @@ export function CoastGuardStageArtifact() {
             strokeWidth="2"
           />
 
-          {/* Radar Sweep Rings centered near coastline impact zone */}
-          <circle cx="136" cy="78" r="38" fill="none" stroke="rgba(148, 163, 184, 0.14)" />
-          <circle cx="136" cy="78" r="68" fill="none" stroke="rgba(148, 163, 184, 0.08)" />
+          {/* Radar Sweep Rings + Sweeping Scan Line centered near coastline impact zone */}
+          <circle cx="136" cy="78" r="38" fill="none" stroke="rgba(148, 163, 184, 0.16)" />
+          <circle cx="136" cy="78" r="68" fill="none" stroke="rgba(148, 163, 184, 0.09)" />
+          <g className="radar-sweep-group" style={{ transformOrigin: '136px 78px' }}>
+            <line
+              x1="136"
+              y1="78"
+              x2="202"
+              y2="52"
+              stroke={accentColor}
+              strokeOpacity="0.45"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </g>
 
           {/* Contracting Flood-Inundation Contour Polygon */}
           <Motion.polygon
@@ -1077,7 +1175,10 @@ export function CoastGuardStageArtifact() {
                 <button
                   key={opt.label}
                   type="button"
-                  onClick={() => setBioshield(opt.id)}
+                  onClick={() => {
+                    playTick();
+                    setBioshield(opt.id);
+                  }}
                   className={`glass-seg-btn pressable ${active ? 'active' : ''}`}
                 >
                   {active && (
@@ -1132,22 +1233,29 @@ export function EcuStageArtifact() {
   const [phase, setPhase] = useState(0);
   const timersRef = useRef([]);
 
-  const runSequence = () => {
+  const runSequence = (userTriggered = false) => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (userTriggered) playConfirm();
       setPhase(3);
       return;
     }
+    if (userTriggered) playTick();
     setPhase(0);
     timersRef.current.push(setTimeout(() => setPhase(1), 120));
     timersRef.current.push(setTimeout(() => setPhase(2), 380));
-    timersRef.current.push(setTimeout(() => setPhase(3), 660));
+    timersRef.current.push(
+      setTimeout(() => {
+        if (userTriggered) playConfirm();
+        setPhase(3);
+      }, 660)
+    );
   };
 
   useEffect(() => {
     if (inView) {
-      const id = setTimeout(() => runSequence(), 100);
+      const id = setTimeout(() => runSequence(false), 100);
       return () => clearTimeout(id);
     }
     return undefined;
@@ -1210,7 +1318,7 @@ export function EcuStageArtifact() {
           </div>
         </div>
 
-        <button type="button" onClick={runSequence} className="glass-pill-btn pressable">
+        <button type="button" onClick={() => runSequence(true)} className="glass-pill-btn pressable">
           <RotateCcw size={13} aria-hidden="true" />
           <span>Replay Split Stream</span>
         </button>

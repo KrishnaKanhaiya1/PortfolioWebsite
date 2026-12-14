@@ -1,22 +1,63 @@
-import { CAPABILITIES, EXPERIENCE, PROFILE } from '../data/portfolio';
+import { CAPABILITIES, PROFILE } from '../data/portfolio';
 
-const HONORS_LIST = [
-  { label: 'Hackathons', text: 'HackAthena & Zyfer National Hackathon — 1st Place' },
-  { label: 'Google', text: "Google The Big Code '26 — Semi-Finalist" },
-  { label: 'IET Award', text: 'IET India Scholarship Award 2026 — Rank 2 (Semi-Final)' },
-  { label: 'Algorithms', text: 'Codeforces Specialist (Max 1422) · 500+ DSA solved' },
-  { label: 'National Scholars', text: 'NTSE & INSPIRE Scholar (Govt. of India) · PRMO Qualifier' },
+const EXPERIENCE_ENTRIES = [
+  {
+    org: 'Edu-Learning Spaze',
+    role: 'Software Engineering Intern',
+    period: 'May 2026 – Present',
+    context: 'Smart Textbook Web Platform · React, Next.js, REST APIs, SQL',
+    points: [
+      {
+        lead: 'Study Plan Engine:',
+        body: 'Owned the SQL CRUD APIs and interactive frontend scheduling UI end-to-end.',
+      },
+      {
+        lead: 'Onboarding & Dev Velocity:',
+        body: 'Built a step-by-step animated walkthrough and API mocking layer so frontend and backend shipped in parallel.',
+      },
+      {
+        lead: 'SSR Stability:',
+        body: 'Eliminated hydration and runtime crashes by isolating browser-only APIs from server renders.',
+      },
+    ],
+  },
+  {
+    org: 'Infosys',
+    role: 'Backend Developer Intern',
+    period: 'Sep 2025 – Nov 2025',
+    context: 'Backend Services & Python Data Pipelines',
+    points: [
+      {
+        lead: 'Routing & Mapping Layer:',
+        body: 'Engineered deterministic payload routing that translated raw system categories into structured API responses.',
+      },
+      {
+        lead: 'Automated Data Pipelines:',
+        body: 'Built Python file I/O scripts to clean large datasets and partition output directories reliably.',
+      },
+    ],
+  },
+  {
+    org: 'VaultofCodes',
+    role: 'Web Development Intern',
+    period: 'Jun 2025 – Jul 2025',
+    context: 'Node.js, Express.js & MongoDB',
+    points: [
+      {
+        lead: null,
+        body: 'Engineered schema-validated REST CRUD APIs, modular routing middleware, and centralized error handling.',
+      },
+    ],
+  },
 ];
 
-const OUTCOME_LEAD = {
-  'Edu-Learning Spaze': [
-    'End-to-end Study Plan SQL & UI:',
-    'Animated onboarding & SSR safety:',
-    'Hydration resilience:',
-  ],
-  Infosys: ['Rule-based payload routing:', 'Automated Python data pipelines:'],
-  VaultofCodes: ['Schema-validated REST CRUD APIs:'],
-};
+const HONORS_LIST = [
+  { label: 'Hackathons', text: 'HackAthena & Zyfer 1st Place' },
+  { label: 'Google', text: "Google The Big Code '26 Semi-Finalist" },
+  { label: 'IET Award', text: 'IET India Scholarship Semi-Final Runner-Up' },
+  { label: 'Algorithms', text: 'Codeforces Specialist · 500+ DSA solved' },
+  { label: 'National Scholars', text: 'NTSE & DST INSPIRE Scholar · PRMO Qualifier' },
+];
 
 export default function ExperienceSection() {
   return (
@@ -37,75 +78,72 @@ export default function ExperienceSection() {
             </div>
 
             <div>
-              {EXPERIENCE.map((item) => {
-                const leads = OUTCOME_LEAD[item.org] || [];
-                return (
-                  <article key={`${item.org}-${item.period}`} className="exp-entry">
-                    <div className="exp-entry-head">
-                      <div>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: '18px',
-                            fontWeight: 600,
-                            letterSpacing: '-0.02em',
-                            color: 'var(--ink-primary)',
-                          }}
-                        >
-                          {item.org}
-                        </span>
-                        <span
-                          style={{
-                            marginLeft: '10px',
-                            fontSize: '15px',
-                            color: 'var(--ink-secondary)',
-                          }}
-                        >
-                          {item.role}
-                        </span>
-                      </div>
-
+              {EXPERIENCE_ENTRIES.map((item) => (
+                <article key={`${item.org}-${item.period}`} className="exp-entry">
+                  <div className="exp-entry-head">
+                    <div>
                       <span
-                        className="font-mono"
-                        style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '18.5px',
+                          fontWeight: 600,
+                          letterSpacing: '-0.02em',
+                          color: 'var(--ink-primary)',
+                        }}
                       >
-                        {item.period}
+                        {item.org}
+                      </span>
+                      <span
+                        style={{
+                          marginLeft: '10px',
+                          fontSize: '15px',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {item.role}
                       </span>
                     </div>
 
-                    <p
-                      style={{
-                        margin: '0 0 10px',
-                        fontSize: '13.5px',
-                        color: 'var(--ink-muted)',
-                      }}
+                    <span
+                      className="font-mono"
+                      style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
                     >
-                      {item.context}
-                    </p>
+                      {item.period}
+                    </span>
+                  </div>
 
-                    <div style={{ display: 'grid', gap: '6px' }}>
-                      {item.bullets.slice(0, 2).map((line, i) => (
-                        <p
-                          key={line}
-                          style={{
-                            margin: 0,
-                            fontSize: '15px',
-                            lineHeight: 1.56,
-                            color: 'var(--ink-secondary)',
-                          }}
-                        >
-                          {leads[i] && (
-                            <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
-                              {leads[i]}{' '}
-                            </strong>
-                          )}
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  </article>
-                );
-              })}
+                  <p
+                    style={{
+                      margin: '0 0 12px',
+                      fontSize: '13.5px',
+                      color: 'var(--ink-muted)',
+                    }}
+                  >
+                    {item.context}
+                  </p>
+
+                  <div style={{ display: 'grid', gap: '8px' }}>
+                    {item.points.map((pt) => (
+                      <p
+                        key={pt.body}
+                        style={{
+                          margin: 0,
+                          fontSize: '15px',
+                          lineHeight: 1.56,
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {pt.lead && (
+                          <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
+                            {pt.lead}{' '}
+                          </strong>
+                        )}
+                        {pt.body}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
 
@@ -140,13 +178,13 @@ export default function ExperienceSection() {
                 className="font-mono"
                 style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '12px' }}
               >
-                CAPABILITIES
+                CAPABILITY INDEX
               </div>
 
               <div style={{ display: 'grid', gap: '12px' }}>
                 <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '12px' }}>
                   <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                    {CAPABILITIES[0].group} &amp; {CAPABILITIES[2].group}
+                    Product, UI &amp; AI
                   </div>
                   <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
                     {CAPABILITIES[0].items} · {CAPABILITIES[2].items}
@@ -161,7 +199,7 @@ export default function ExperienceSection() {
                   }}
                 >
                   <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                    {CAPABILITIES[1].group} &amp; {CAPABILITIES[3].group}
+                    Backend, Data &amp; Systems
                   </div>
                   <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
                     {CAPABILITIES[1].items} · {CAPABILITIES[3].items}

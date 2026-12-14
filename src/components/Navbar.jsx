@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { isSoundEnabled, setSoundEnabled, subscribeSound, playTick, playDrawer } from '../utils/sound';
 
 export default function Navbar({ onOpenPalette, onOpenBrief }) {
   const [scrolled, setScrolled] = useState(false);
+  const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
   useEffect(() => {
@@ -13,30 +15,52 @@ export default function Navbar({ onOpenPalette, onOpenBrief }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => subscribeSound(setSoundOn), []);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    if (next) playTick();
+  };
+
   return (
     <header className={`site-nav ${scrolled ? 'scrolled' : ''}`}>
       <div className="container">
         <nav className="nav-inner" aria-label="Primary navigation">
           <a href="#top" className="nav-wordmark pressable">
-            {PROFILE.name}
+            {PROFILE.name.toUpperCase()}
           </a>
 
+          <div className="nav-links-group">
+            <a href="#playground" className="nav-text-link pressable">
+              PLAYGROUND
+            </a>
+            <a href="#work" className="nav-text-link pressable">
+              DEEP DIVES
+            </a>
+            <a href="#experience" className="nav-text-link pressable">
+              EXPERIENCE
+            </a>
+          </div>
+
           <div className="nav-right">
-            <div className="nav-links-group">
-              <a href="#work" className="nav-text-link pressable">
-                Work
-              </a>
-              <a href="#thinking" className="nav-text-link pressable">
-                Thinking
-              </a>
-              <a href="#experience" className="nav-text-link pressable">
-                Experience
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? 'Turn UI sound effects off' : 'Turn UI sound effects on'}
+              className={`nav-sound-btn pressable ${soundOn ? 'on' : ''}`}
+            >
+              {soundOn ? <Volume2 size={13.5} aria-hidden="true" /> : <VolumeX size={13.5} aria-hidden="true" />}
+              <span>Sound: {soundOn ? 'On' : 'Off'}</span>
+            </button>
 
             <button
               type="button"
-              onClick={onOpenPalette}
+              onClick={() => {
+                playTick();
+                onOpenPalette();
+              }}
               className="nav-cmd-btn pressable"
               aria-label="Open command menu (Cmd or Ctrl + K)"
             >
@@ -45,7 +69,10 @@ export default function Navbar({ onOpenPalette, onOpenBrief }) {
 
             <button
               type="button"
-              onClick={onOpenBrief}
+              onClick={() => {
+                playDrawer();
+                onOpenBrief();
+              }}
               className="nav-brief-pill pressable"
             >
               Brief
@@ -58,7 +85,7 @@ export default function Navbar({ onOpenPalette, onOpenBrief }) {
               className="nav-resume-pill pressable"
             >
               <span>Resume</span>
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              <ArrowUpRight size={13.5} strokeWidth={2.2} aria-hidden="true" />
             </a>
           </div>
         </nav>

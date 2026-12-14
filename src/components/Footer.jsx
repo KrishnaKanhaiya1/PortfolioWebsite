@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Check, Copy, FileText, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { playDrawer } from '../utils/sound';
 
 export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
   const videoRef = useRef(null);
@@ -11,7 +12,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    v.playbackRate = 0.65;
+    v.playbackRate = 0.6;
   }, []);
 
   const links = [
@@ -39,7 +40,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          opacity: 0.28,
+          opacity: 0.32,
           pointerEvents: 'none',
         }}
       />
@@ -50,12 +51,12 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          background: 'radial-gradient(circle at 50% 0%, rgba(11, 12, 16, 0.35), #090A0E 85%)',
+          background: 'radial-gradient(circle at 50% 0%, rgba(7, 8, 11, 0.3), #07080B 86%)',
         }}
       />
 
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-        <h2 className="footer-headline">Let&apos;s build something unforgettable.</h2>
+        <h2 className="footer-headline">Let&apos;s build something people keep open.</h2>
 
         <p
           style={{
@@ -91,7 +92,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
               padding: '0 22px',
               borderRadius: '999px',
               background: '#FFFFFF',
-              color: '#0D0E12',
+              color: '#0B0C0E',
               fontSize: '14.5px',
               fontWeight: 600,
               letterSpacing: '-0.01em',
@@ -110,7 +111,14 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
             )}
           </button>
 
-          <button type="button" onClick={onOpenBrief} className="footer-ghost-btn pressable">
+          <button
+            type="button"
+            onClick={() => {
+              playDrawer();
+              onOpenBrief();
+            }}
+            className="footer-ghost-btn pressable"
+          >
             <Sparkles size={14} aria-hidden="true" />
             <span>Evaluator Brief</span>
           </button>
@@ -149,7 +157,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
                   minHeight: '38px',
                   fontSize: '14px',
                   fontWeight: 500,
-                  color: 'rgba(255, 255, 255, 0.8)',
+                  color: 'rgba(255, 255, 255, 0.82)',
                 }}
               >
                 <span>{item.label}</span>
@@ -170,7 +178,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
             paddingTop: '24px',
             borderTop: '1px solid rgba(255, 255, 255, 0.14)',
             fontSize: '13.5px',
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: 'rgba(255, 255, 255, 0.62)',
           }}
         >
           <span>{PROFILE.name} · B.Tech CSE, CUSAT Kochi</span>

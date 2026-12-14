@@ -4,16 +4,19 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
+import Preloader from './components/Preloader';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import ManifestoBand from './components/ManifestoBand';
+import ProductDial from './components/ProductDial';
 import WorkShowcase from './components/WorkShowcase';
-import DesignPhilosophySection from './components/DesignPhilosophySection';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
 import CommandPalette from './components/CommandPalette';
 import EvaluatorBriefModal, { BRIEF_SUMMARY_TEXT } from './components/EvaluatorBriefModal';
 import { PROFILE } from './data/portfolio';
+import { playConfirm } from './utils/sound';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,6 +77,7 @@ export default function App() {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(PROFILE.email).catch(() => {});
     }
+    playConfirm();
     setEmailCopied(true);
     setSummaryCopied(false);
     showToast('Copied email to clipboard');
@@ -83,6 +87,7 @@ export default function App() {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(BRIEF_SUMMARY_TEXT).catch(() => {});
     }
+    playConfirm();
     setSummaryCopied(true);
     setEmailCopied(false);
     showToast('Copied 5-line candidate summary');
@@ -90,15 +95,22 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <Preloader />
+
       <Navbar
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenBrief={() => setBriefOpen(true)}
       />
 
       <main>
-        <Hero onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
+        <Hero
+          onCopyEmail={handleCopyEmail}
+          emailCopied={emailCopied}
+          onOpenBrief={() => setBriefOpen(true)}
+        />
+        <ManifestoBand />
+        <ProductDial onOpenCaseStudy={setSelectedProject} />
         <WorkShowcase onOpenCaseStudy={setSelectedProject} />
-        <DesignPhilosophySection />
         <ExperienceSection />
       </main>
 

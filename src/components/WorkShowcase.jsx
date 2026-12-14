@@ -3,6 +3,7 @@ import { motion as Motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { prewarmUrl } from '../utils/prewarm';
+import { playDrawer, playTick } from '../utils/sound';
 import EcuOscilloscope from './EcuOscilloscope';
 import {
   ArvoStageArtifact,
@@ -54,7 +55,10 @@ function StageDesignMeta({ project, onOpenCaseStudy }) {
           </a>
           <button
             type="button"
-            onClick={() => onOpenCaseStudy(project)}
+            onClick={() => {
+              playDrawer();
+              onOpenCaseStudy(project);
+            }}
             className="caption-case-pill pressable"
           >
             <span>Deep Dive</span>
@@ -110,7 +114,10 @@ export default function WorkShowcase({ onOpenCaseStudy }) {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setLens(item.id)}
+                  onClick={() => {
+                    playTick();
+                    setLens(item.id);
+                  }}
                   className={`lens-filter-btn pressable ${active ? 'active' : ''}`}
                 >
                   {active && (

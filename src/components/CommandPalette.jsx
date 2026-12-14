@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Copy, FileText, Search, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Copy, FileText, Search, Sparkles, Volume2 } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
+import { isSoundEnabled, setSoundEnabled, playTick } from '../utils/sound';
 
 export default function CommandPalette({
   onClose,
@@ -14,6 +15,7 @@ export default function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+  const soundOn = isSoundEnabled();
 
   const items = useMemo(() => {
     const actions = [
@@ -57,12 +59,24 @@ export default function CommandPalette({
           onClose();
         },
       },
+      {
+        id: 'toggle-sound',
+        label: soundOn ? 'Turn UI Sound Effects Off' : 'Turn UI Sound Effects On',
+        hint: soundOn ? 'On' : 'Off',
+        icon: Volume2,
+        run: () => {
+          const next = !soundOn;
+          setSoundEnabled(next);
+          if (next) playTick();
+          onClose();
+        },
+      },
     ];
 
     const projectJumps = PROJECTS.map((p) => ({
       id: `proj-${p.id}`,
       label: `${p.index} ${p.name} — ${p.category}`,
-      hint: 'Jump',
+      hint: 'Studio',
       icon: ArrowDown,
       run: () => {
         onClose();
@@ -74,23 +88,23 @@ export default function CommandPalette({
 
     const navAndProfiles = [
       {
+        id: 'jump-dial',
+        label: 'Jump to Interactive Product Dial',
+        hint: '#playground',
+        icon: ArrowDown,
+        run: () => {
+          onClose();
+          document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
         id: 'jump-work',
-        label: 'Jump to Selected Work',
+        label: 'Jump to Live Product Studios',
         hint: '#work',
         icon: ArrowDown,
         run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      },
-      {
-        id: 'jump-thinking',
-        label: 'Jump to Design Philosophy',
-        hint: '#thinking',
-        icon: ArrowDown,
-        run: () => {
-          onClose();
-          document.getElementById('thinking')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
@@ -146,7 +160,7 @@ export default function CommandPalette({
     ];
 
     return [...actions, ...projectJumps, ...navAndProfiles];
-  }, [emailCopied, onClose, onCopyEmail, onCopySummary, onOpenBrief, onOpenCaseStudy, resumeHref]);
+  }, [emailCopied, onClose, onCopyEmail, onCopySummary, onOpenBrief, onOpenCaseStudy, resumeHref, soundOn]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -212,7 +226,7 @@ export default function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Open brief, jump to project, copy summary..."
+            placeholder="Open brief, jump to dial or studio, copy summary..."
             aria-label="Search command menu"
             className="palette-input"
           />
@@ -257,7 +271,7 @@ export default function CommandPalette({
                     padding: '10px 12px',
                     borderRadius: '10px',
                     textAlign: 'left',
-                    background: isSelected ? '#0D0E12' : 'transparent',
+                    background: isSelected ? '#0B0C0E' : 'transparent',
                     color: isSelected ? '#FFFFFF' : 'var(--ink-primary)',
                   }}
                 >
