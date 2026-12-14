@@ -1,80 +1,118 @@
-import { ACHIEVEMENTS, CAPABILITIES, EXPERIENCE, PROFILE } from '../data/portfolio';
+import { CAPABILITIES, EXPERIENCE, PROFILE } from '../data/portfolio';
+
+const HONORS_LIST = [
+  { label: 'Hackathons', text: 'HackAthena & Zyfer National Hackathon — 1st Place' },
+  { label: 'Google', text: "Google The Big Code '26 — Semi-Finalist" },
+  { label: 'IET Award', text: 'IET India Scholarship Award 2026 — Rank 2 (Semi-Final)' },
+  { label: 'Algorithms', text: 'Codeforces Specialist (Max 1422) · 500+ DSA solved' },
+  { label: 'National Scholars', text: 'NTSE & INSPIRE Scholar (Govt. of India) · PRMO Qualifier' },
+];
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="section-block">
+    <section id="experience" className="exp-section">
       <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Experience &amp; Engineering Depth</h2>
-          <p className="section-sub">{PROFILE.education}</p>
+        <div className="section-header-row">
+          <h2 className="section-h2">Experience &amp; Recognition</h2>
+          <p className="section-subtitle">{PROFILE.education}</p>
         </div>
 
-        <div className="ledger-grid">
-          {/* Left Column: Experience Ledger */}
+        <div className="exp-split-grid">
+          {/* Left 7 Cols: Editorial Timeline */}
           <div>
-            <h3
-              style={{
-                margin: '0 0 14px',
-                fontSize: '0.8125rem',
-                fontWeight: 500,
-                color: 'var(--ink-muted)',
-              }}
+            <div
+              className="font-mono"
+              style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
             >
-              Internships
-            </h3>
+              INTERNSHIPS
+            </div>
 
             <div>
               {EXPERIENCE.map((item) => (
-                <article key={`${item.org}-${item.period}`} className="exp-row">
-                  <div className="exp-top">
+                <article key={`${item.org}-${item.period}`} className="exp-entry">
+                  <div className="exp-entry-head">
                     <div>
-                      <span className="exp-org">{item.org}</span>
-                      <span className="exp-role">{item.role}</span>
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '18px',
+                          fontWeight: 600,
+                          letterSpacing: '-0.02em',
+                          color: 'var(--ink-primary)',
+                        }}
+                      >
+                        {item.org}
+                      </span>
+                      <span
+                        style={{
+                          marginLeft: '10px',
+                          fontSize: '15px',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {item.role}
+                      </span>
                     </div>
-                    <span className="exp-period">{item.period}</span>
+
+                    <span
+                      className="font-mono"
+                      style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
+                    >
+                      {item.period}
+                    </span>
                   </div>
 
-                  <p className="exp-context">{item.context}</p>
+                  <p
+                    style={{
+                      margin: '0 0 10px',
+                      fontSize: '13.5px',
+                      color: 'var(--ink-muted)',
+                    }}
+                  >
+                    {item.context}
+                  </p>
 
-                  <ul className="exp-bullets">
-                    {item.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+                  <div style={{ display: 'grid', gap: '6px' }}>
+                    {item.bullets.slice(0, 2).map((line) => (
+                      <p
+                        key={line}
+                        style={{
+                          margin: 0,
+                          fontSize: '15px',
+                          lineHeight: 1.58,
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {line}
+                      </p>
                     ))}
-                  </ul>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
 
-          {/* Right Column: Distinctions & Stack */}
-          <div style={{ display: 'grid', gap: '36px', alignContent: 'start' }}>
+          {/* Right 5 Cols: Honors + Compact 2-Line Capability Index */}
+          <div style={{ display: 'grid', gap: '40px', alignContent: 'start' }}>
             <div>
-              <h3
-                style={{
-                  margin: '0 0 14px',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  color: 'var(--ink-muted)',
-                }}
+              <div
+                className="font-mono"
+                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
               >
-                Verified Milestones
-              </h3>
+                HONORS &amp; CREDENTIALS
+              </div>
 
               <div>
-                {ACHIEVEMENTS.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="stat-row"
-                    style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}
-                  >
+                {HONORS_LIST.map((honor) => (
+                  <div key={honor.label} className="honor-row">
                     <span
                       className="font-mono"
-                      style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}
+                      style={{ fontSize: '11.5px', color: 'var(--ink-muted)' }}
                     >
-                      {stat.label}
+                      {honor.label}
                     </span>
-                    <span style={{ fontSize: '0.875rem', color: 'var(--ink)', lineHeight: 1.5 }}>
-                      {stat.value}
+                    <span style={{ fontSize: '15px', color: 'var(--ink-primary)', fontWeight: 500 }}>
+                      {honor.text}
                     </span>
                   </div>
                 ))}
@@ -82,35 +120,37 @@ export default function ExperienceSection() {
             </div>
 
             <div>
-              <h3
-                style={{
-                  margin: '0 0 14px',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  color: 'var(--ink-muted)',
-                }}
+              <div
+                className="font-mono"
+                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '12px' }}
               >
-                Core Stack
-              </h3>
+                CAPABILITIES
+              </div>
 
-              <div>
-                {CAPABILITIES.map((cap) => (
-                  <div key={cap.group} className="cap-group">
-                    <div
-                      style={{
-                        fontSize: '0.8125rem',
-                        fontWeight: 500,
-                        color: 'var(--ink)',
-                        marginBottom: '4px',
-                      }}
-                    >
-                      {cap.group}
-                    </div>
-                    <div style={{ fontSize: '0.84375rem', color: 'var(--ink-secondary)' }}>
-                      {cap.items}
-                    </div>
+              <div style={{ display: 'grid', gap: '12px' }}>
+                <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                    {CAPABILITIES[0].group} &amp; {CAPABILITIES[2].group}
                   </div>
-                ))}
+                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
+                    {CAPABILITIES[0].items} · {CAPABILITIES[2].items}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    borderTop: '1px solid var(--rule-light)',
+                    borderBottom: '1px solid var(--rule-light)',
+                    padding: '12px 0',
+                  }}
+                >
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                    {CAPABILITIES[1].group} &amp; {CAPABILITIES[3].group}
+                  </div>
+                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
+                    {CAPABILITIES[1].items} · {CAPABILITIES[3].items}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

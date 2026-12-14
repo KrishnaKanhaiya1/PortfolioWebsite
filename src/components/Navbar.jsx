@@ -1,64 +1,55 @@
-import { ArrowUpRight, Command, Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
-export default function Navbar({ theme, onToggleTheme, onOpenPalette }) {
+export default function Navbar({ onOpenPalette }) {
+  const [scrolled, setScrolled] = useState(false);
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="nav-wrap">
+    <header className={`site-nav ${scrolled ? 'scrolled' : ''}`}>
       <div className="container">
-        <nav className="nav-pill" aria-label="Primary navigation">
-          <a href="#top" className="brand-link pressable" aria-label="Krishna Kanhaiya — Back to top">
-            <span className="brand-mark" aria-hidden="true">
-              kk
-            </span>
-            <span className="brand-name">{PROFILE.name}</span>
+        <nav className="nav-inner" aria-label="Primary navigation">
+          <a href="#top" className="nav-wordmark pressable">
+            {PROFILE.name}
           </a>
 
-          <div className="nav-links">
-            <a href="#work" className="nav-link pressable">
-              Work
-            </a>
-            <a href="#experience" className="nav-link pressable">
-              Experience
-            </a>
-            <a href="#contact" className="nav-link pressable">
-              Contact
-            </a>
-          </div>
+          <div className="nav-right">
+            <div className="nav-links-group">
+              <a href="#work" className="nav-text-link pressable">
+                Work
+              </a>
+              <a href="#experience" className="nav-text-link pressable">
+                Experience
+              </a>
+              <a href="#contact" className="nav-text-link pressable">
+                Contact
+              </a>
+            </div>
 
-          <div className="nav-actions">
             <button
               type="button"
               onClick={onOpenPalette}
-              className="icon-btn nav-cmd-trigger pressable"
+              className="nav-cmd-btn pressable"
               aria-label="Open command menu (Cmd or Ctrl + K)"
-              title="Command menu (⌘K)"
             >
-              <span className="kbd-cap" aria-hidden="true">
-                <Command size={12} strokeWidth={2} />K
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="icon-btn pressable"
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-            >
-              {theme === 'dark' ? (
-                <Sun size={16} strokeWidth={1.8} />
-              ) : (
-                <Moon size={16} strokeWidth={1.8} />
-              )}
+              ⌘K
             </button>
 
             <a
               href={resumeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="nav-resume-btn pressable"
+              className="nav-resume-pill pressable"
             >
               <span>Resume</span>
               <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />

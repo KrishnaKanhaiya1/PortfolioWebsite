@@ -1,64 +1,61 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import WorkGrid from './components/WorkGrid';
+import WorkShowcase from './components/WorkShowcase';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
 import CommandPalette from './components/CommandPalette';
 import { PROFILE } from './data/portfolio';
 
-function readInitialTheme() {
-  try {
-    const saved = localStorage.getItem('kk-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return 'dark';
-}
+gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
-  const [theme, setTheme] = useState(readInitialTheme);
   const [selectedProject, setSelectedProject] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(theme);
-    root.dataset.theme = theme;
-    try {
-      localStorage.setItem('kk-theme', theme);
-    } catch {
-      // ignore storage errors
-    }
-    const meta = document.getElementById('meta-theme-color');
-    if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#08090B');
-    }
-  }, [theme]);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return undefined;
+
+    const lenis = new Lenis({
+      lerp: 0.1,
+      smoothWheel: true,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
-    const handleGlobalKey = (e) => {
+    const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', handleGlobalKey);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleGlobalKey);
+      window.removeEventListener('keydown', onKeyDown);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
   const handleCopyEmail = useCallback(() => {
@@ -72,40 +69,21 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="studio-backdrop" aria-hidden="true" />
-      <div className="page-shell">
-        <Navbar
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
+      <Navbar onOpenPalette={() => setPaletteOpen(true)} />
 
-        <main>
-          <Hero
-            onCopyEmail={handleCopyEmail}
-            emailCopied={emailCopied}
-            onOpenCaseStudy={setSelectedProject}
-            onOpenPalette={() => setPaletteOpen(true)}
-          />
+      <main>
+        <Hero onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
+        <WorkShowcase onOpenCaseStudy={setSelectedProject} />
+        <ExperienceSection />
+      </main>
 
-          <WorkGrid onOpenCaseStudy={setSelectedProject} />
+      <Footer onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
 
-          <ExperienceSection />
-        </main>
-
-        <Footer onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
-      </div>
-
-      <CaseStudyDrawer
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      <CaseStudyDrawer project={selectedProject} onClose={() => setSelectedProject(null)} />
 
       {paletteOpen && (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
-          theme={theme}
-          onToggleTheme={toggleTheme}
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
           onOpenCaseStudy={setSelectedProject}
@@ -114,8 +92,8 @@ export default function App() {
 
       {emailCopied && (
         <div className="toast-pill" role="status" aria-live="polite">
-          <Check size={14} aria-hidden="true" />
-          <span>Copied {PROFILE.email}</span>
+          <Check size={15} style={{ color: '#4ADE80' }} aria-hidden="true" />
+          <span>Copied email to clipboard</span>
         </div>
       )}
     </MotionConfig>

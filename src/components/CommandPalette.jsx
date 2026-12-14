@@ -1,161 +1,127 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  FileText,
-  Moon,
-  Search,
-  Sun,
-} from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Copy, FileText, Search } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
 
-export default function CommandPalette({
-  onClose,
-  theme,
-  onToggleTheme,
-  onCopyEmail,
-  emailCopied,
-  onOpenCaseStudy,
-}) {
+export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOpenCaseStudy }) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
-
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
-  const allItems = useMemo(() => {
-    const projectActions = PROJECTS.map((p) => ({
-      id: `case-${p.id}`,
-      group: 'Case Studies',
-      label: `${p.name} — ${p.category}`,
-      hint: 'Case Study',
-      icon: ArrowRight,
-      perform: () => {
-        onOpenCaseStudy(p);
-        onClose();
-      },
-    }));
-
-    const quickActions = [
+  const items = useMemo(() => {
+    const actions = [
       {
         id: 'copy-email',
-        group: 'Actions',
         label: emailCopied ? 'Email copied to clipboard' : `Copy email (${PROFILE.email})`,
         hint: 'Clipboard',
         icon: emailCopied ? Check : Copy,
-        perform: () => {
+        run: () => {
           onCopyEmail();
           onClose();
         },
       },
       {
-        id: 'resume',
-        group: 'Actions',
+        id: 'open-resume',
         label: 'Open Resume (PDF)',
-        hint: 'New tab',
+        hint: 'Document',
         icon: FileText,
-        perform: () => {
+        run: () => {
           window.open(resumeHref, '_blank', 'noopener,noreferrer');
-          onClose();
-        },
-      },
-      {
-        id: 'theme',
-        group: 'Actions',
-        label: theme === 'dark' ? 'Switch to Silk Light theme' : 'Switch to Obsidian Dark theme',
-        hint: 'Theme',
-        icon: theme === 'dark' ? Sun : Moon,
-        perform: () => {
-          onToggleTheme();
           onClose();
         },
       },
     ];
 
-    const links = [
+    const projectJumps = PROJECTS.map((p) => ({
+      id: `proj-${p.id}`,
+      label: `${p.index} ${p.name} — ${p.category}`,
+      hint: onOpenCaseStudy ? 'Inspect' : 'Section',
+      icon: ArrowDown,
+      run: () => {
+        onClose();
+        const target = document.getElementById(p.id);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        } else if (onOpenCaseStudy) {
+          onOpenCaseStudy(p);
+        }
+      },
+    }));
+
+    const navAndProfiles = [
       {
-        id: 'nav-work',
-        group: 'Navigate',
+        id: 'jump-work',
         label: 'Jump to Selected Work',
         hint: '#work',
-        icon: ArrowRight,
-        perform: () => {
+        icon: ArrowDown,
+        run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
-        id: 'nav-exp',
-        group: 'Navigate',
-        label: 'Jump to Experience & Stack',
+        id: 'jump-exp',
+        label: 'Jump to Experience & Recognition',
         hint: '#experience',
-        icon: ArrowRight,
-        perform: () => {
+        icon: ArrowDown,
+        run: () => {
           onClose();
           document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
-        id: 'ext-gh',
-        group: 'Profiles',
+        id: 'link-gh',
         label: 'GitHub — KrishnaKanhaiya1',
         hint: 'External',
         icon: ArrowUpRight,
-        perform: () => {
+        run: () => {
           window.open(PROFILE.github, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
       {
-        id: 'ext-li',
-        group: 'Profiles',
+        id: 'link-li',
         label: 'LinkedIn Profile',
         hint: 'External',
         icon: ArrowUpRight,
-        perform: () => {
+        run: () => {
           window.open(PROFILE.linkedin, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
       {
-        id: 'ext-lc',
-        group: 'Profiles',
-        label: 'LeetCode Profile (500+ DSA solved)',
+        id: 'link-cf',
+        label: 'Codeforces — Specialist (1422)',
         hint: 'External',
         icon: ArrowUpRight,
-        perform: () => {
-          window.open(PROFILE.leetcode, '_blank', 'noopener,noreferrer');
+        run: () => {
+          window.open(PROFILE.codeforces, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
       {
-        id: 'ext-cf',
-        group: 'Profiles',
-        label: 'Codeforces (Specialist · 1422 Max)',
+        id: 'link-lc',
+        label: 'LeetCode — 500+ Problems Solved',
         hint: 'External',
         icon: ArrowUpRight,
-        perform: () => {
-          window.open(PROFILE.codeforces, '_blank', 'noopener,noreferrer');
+        run: () => {
+          window.open(PROFILE.leetcode, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
     ];
 
-    return [...quickActions, ...projectActions, ...links];
-  }, [emailCopied, onClose, onCopyEmail, onOpenCaseStudy, onToggleTheme, resumeHref, theme]);
+    return [...actions, ...projectJumps, ...navAndProfiles];
+  }, [emailCopied, onClose, onCopyEmail, onOpenCaseStudy, resumeHref]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allItems;
-    return allItems.filter(
+    if (!q) return items;
+    return items.filter(
       (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q) ||
-        item.hint.toLowerCase().includes(q)
+        item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q)
     );
-  }, [allItems, query]);
+  }, [items, query]);
 
   const safeIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
@@ -165,25 +131,25 @@ export default function CommandPalette({
   }, []);
 
   useEffect(() => {
-    const handleKey = (e) => {
+    const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setActiveIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0));
+        setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setActiveIndex((i) =>
-          filtered.length ? (i - 1 + filtered.length) % filtered.length : 0
+        setActiveIndex((prev) =>
+          filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
         );
       } else if (e.key === 'Enter' && filtered[safeIndex]) {
         e.preventDefault();
-        filtered[safeIndex].perform();
+        filtered[safeIndex].run();
       }
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [filtered, onClose, safeIndex]);
 
   return (
@@ -191,17 +157,17 @@ export default function CommandPalette({
       className="palette-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Command menu"
+      aria-label="Command palette"
       onClick={onClose}
     >
-      <div className="palette-box" onClick={(e) => e.stopPropagation()}>
+      <div className="palette-panel" onClick={(e) => e.stopPropagation()}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            padding: '14px 16px',
-            borderBottom: '1px solid var(--border)',
+            padding: '14px 18px',
+            borderBottom: '1px solid var(--rule-light)',
           }}
         >
           <Search size={16} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} aria-hidden="true" />
@@ -213,31 +179,31 @@ export default function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Search projects, actions, or links..."
-            aria-label="Search commands"
+            placeholder="Jump to work, resume, or links..."
+            aria-label="Search command menu"
             className="palette-input"
           />
           <button
             type="button"
             onClick={onClose}
-            className="kbd-cap pressable"
-            aria-label="Close menu"
+            className="nav-cmd-btn pressable"
+            style={{ minHeight: '28px', minWidth: '42px', fontSize: '11px' }}
           >
             ESC
           </button>
         </div>
 
-        <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '6px' }}>
+        <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '8px' }}>
           {filtered.length === 0 ? (
             <div
               style={{
                 padding: '28px 16px',
                 textAlign: 'center',
-                fontSize: '0.875rem',
+                fontSize: '14px',
                 color: 'var(--ink-muted)',
               }}
             >
-              No matching commands for &ldquo;{query}&rdquo;
+              No results matching &ldquo;{query}&rdquo;
             </div>
           ) : (
             filtered.map((item, idx) => {
@@ -248,7 +214,7 @@ export default function CommandPalette({
                   key={item.id}
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={item.perform}
+                  onClick={item.run}
                   style={{
                     width: '100%',
                     display: 'flex',
@@ -256,17 +222,25 @@ export default function CommandPalette({
                     justifyContent: 'space-between',
                     gap: '12px',
                     padding: '10px 12px',
-                    borderRadius: '9px',
+                    borderRadius: '10px',
                     textAlign: 'left',
-                    background: isSelected ? 'var(--surface-active)' : 'transparent',
-                    color: isSelected ? 'var(--ink)' : 'var(--ink-secondary)',
+                    background: isSelected ? '#0D0E12' : 'transparent',
+                    color: isSelected ? '#FFFFFF' : 'var(--ink-primary)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                    <Icon size={15} style={{ flexShrink: 0, opacity: 0.8 }} aria-hidden="true" />
+                    <Icon
+                      size={15}
+                      style={{
+                        flexShrink: 0,
+                        opacity: isSelected ? 0.95 : 0.6,
+                      }}
+                      aria-hidden="true"
+                    />
                     <span
                       style={{
-                        fontSize: '0.875rem',
+                        fontSize: '14px',
+                        fontWeight: 500,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -277,7 +251,11 @@ export default function CommandPalette({
                   </div>
                   <span
                     className="font-mono"
-                    style={{ fontSize: '0.7rem', color: 'var(--ink-muted)', flexShrink: 0 }}
+                    style={{
+                      fontSize: '11.5px',
+                      color: isSelected ? 'rgba(255,255,255,0.72)' : 'var(--ink-muted)',
+                      flexShrink: 0,
+                    }}
                   >
                     {item.hint}
                   </span>

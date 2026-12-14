@@ -1,170 +1,230 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence } from 'motion/react';
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  Command,
-  Copy,
-} from 'lucide-react';
-import { GitHubIcon, LinkedInIcon } from './Icons';
-import { PROFILE, PROJECTS } from '../data/portfolio';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { PROFILE } from '../data/portfolio';
 
-const SPECIMENS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const SHOWCASE_BUILDS = [
   {
     id: 'arvo-frontdesk',
-    short: 'Arvo',
-    label: 'Optimistic Concurrency & IST SLA',
-    headline: 'Atomic v1 -> v2 claim guards concurrent replies; clock pauses off-hours.',
-    metrics: [
-      { key: 'Lock Strategy', val: 'CAS · 409 on stale v', tone: 'blue' },
-      { key: 'Business Clock', val: '09:30–18:30 IST', tone: 'emerald' },
-    ],
-    codeLine: 'updateMany({ id, version }) -> count === 0 ? 409 : 200',
+    tab: '01 Arvo',
+    title: 'Arvo Frontdesk',
+    outcome:
+      'Optimistic ticket locking and deterministic IST SLA timers keep live multi-agent queues collision-free.',
   },
   {
     id: 'smarttour',
-    short: 'SmartTour',
-    label: 'Schema-Guarded Multi-Agent Travel',
-    headline: '6 Gemini sub-agents validated by Zod and persisted offline via Dexie.',
-    metrics: [
-      { key: 'Output Guard', val: 'Zod + retry fallback', tone: 'emerald' },
-      { key: 'Offline Read', val: 'Dexie IndexedDB · 0ms', tone: 'blue' },
-    ],
-    codeLine: 'ItinerarySchema.parse(payload) -> db.trips.put(plan)',
+    tab: '02 SmartTour',
+    title: 'SmartTour',
+    outcome:
+      'Six coordinated Gemini sub-agents behind strict schema validation and instant Dexie offline caching.',
   },
   {
     id: 'smart-incentive-calculator',
-    short: 'Incentive',
-    label: 'Retroactive Commission Engine',
-    headline: 'Single unified rate across total units with dynamic Prisma slab bounds.',
-    metrics: [
-      { key: '7 -> 8 Units', val: '₹17.5k -> ₹40.0k jump', tone: 'amber' },
-      { key: 'Validation', val: 'Sequential non-overlap', tone: 'emerald' },
-    ],
-    codeLine: 'totalIncentive = qty * matchedTier.incentivePerCar',
+    tab: '03 Incentive',
+    title: 'Smart Incentive Calculator',
+    outcome:
+      'Independent dealership product concept computing overlap-free retroactive commission brackets.',
   },
   {
     id: 'coastguard-ai',
-    short: 'CoastGuard',
-    label: '1st Place · Zyfer National Hackathon',
-    headline: 'Couples tide, rainfall, and mangrove attenuation with Haversine evacuation.',
-    metrics: [
-      { key: 'Bioshield Cap', val: 'Up to -0.50 risk', tone: 'emerald' },
-      { key: 'Evacuation', val: '1.2 m/s · Haversine', tone: 'blue' },
-    ],
-    codeLine: 'risk = clamp(0.3 + storm + tide + rain - mangrove)',
+    tab: '04 CoastGuard',
+    title: 'CoastGuard AI',
+    outcome:
+      '1st Place hackathon flood-warning engine combining mangrove damping with Haversine evacuation routes.',
   },
   {
     id: 'ecu-server',
-    short: 'ECU TCP',
-    label: 'POSIX C++17 Binary Packet Server',
-    headline: 'Reassembles fragmented 16-byte TCP frames across an 8-worker TSan pool.',
-    metrics: [
-      { key: 'Stress Verified', val: '50k pkts · TSan clean', tone: 'emerald' },
-      { key: 'Wire Format', val: '16B + XOR checksum', tone: 'blue' },
-    ],
-    codeLine: 'read_exact(fd, buf, 16) -> verify_xor(&pkt)',
+    tab: '05 ECU',
+    title: 'ECU Telemetry TCP Server',
+    outcome:
+      'POSIX C++17 binary packet server reassembling fragmented TCP telemetry streams across eight worker threads.',
   },
 ];
 
-const TONE_COLOR = {
-  blue: 'var(--accent-blue)',
-  emerald: 'var(--accent-emerald)',
-  amber: 'var(--accent-amber)',
-};
-
-export default function Hero({ onCopyEmail, emailCopied, onOpenCaseStudy, onOpenPalette }) {
+export default function Hero({ onCopyEmail, emailCopied }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = SPECIMENS[activeIdx];
-  const project = PROJECTS.find((p) => p.id === current.id);
+  const [paused, setPaused] = useState(false);
+
+  const heroRef = useRef(null);
+  const stageRef = useRef(null);
+  const videoRef = useRef(null);
+
+  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+  const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
+  const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = gsap.context(() => {
+      if (!reduced) {
+        gsap.from('.hero-line-inner', {
+          y: '105%',
+          duration: 0.85,
+          stagger: 0.1,
+          ease: 'power4.out',
+        });
+
+        if (stageRef.current && videoRef.current) {
+          gsap.fromTo(
+            stageRef.current,
+            { scale: 1 },
+            {
+              scale: 1.028,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: stageRef.current,
+                start: 'top 78%',
+                end: 'bottom top',
+                scrub: 0.6,
+              },
+            }
+          );
+
+          gsap.fromTo(
+            videoRef.current,
+            { yPercent: -6 },
+            {
+              yPercent: 6,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: stageRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.6,
+              },
+            }
+          );
+        }
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    if (paused) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % SHOWCASE_BUILDS.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [paused]);
+
+  const current = SHOWCASE_BUILDS[activeIdx];
 
   return (
-    <section id="top" className="hero-section">
+    <section id="top" ref={heroRef} className="hero-section">
       <div className="container">
+        <div className="hero-availability">
+          <span className="hero-dot" aria-hidden="true" />
+          <span>{PROFILE.location} · Available for Product Engineering &amp; Internships</span>
+        </div>
+
         <div className="hero-grid">
-          <div>
-            <div className="availability-pill">
-              <span className="status-dot" aria-hidden="true" />
-              <span>Available for Freelance &amp; Internship · Kochi</span>
-            </div>
-
-            <h1 className="hero-title">
-              Full-stack product engineer building{' '}
-              <span className="font-serif-italic">resilient software.</span>
+          <div className="hero-col-left">
+            <h1 className="hero-h1">
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">Building fast, tactile</span>
+              </span>
+              <span className="hero-line-mask">
+                <span className="hero-line-inner">software with systems rigor.</span>
+              </span>
             </h1>
+          </div>
 
+          <div className="hero-col-right">
             <p className="hero-lead">
-              I build typed web apps, offline-capable AI tools, and fault-tolerant systems—pairing
-              backend correctness with fast, deliberate interfaces.
+              Full-stack product engineer crafting resilient web apps, offline-first AI tools, and
+              low-latency C++ systems.
             </p>
 
-            <div className="hero-cta-row">
-              <a href="#work" className="btn-primary pressable">
-                <span>Explore Selected Work</span>
+            <div className="hero-btn-row">
+              <a href="#work" className="btn-obsidian pressable">
+                <span>Selected Work</span>
                 <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
+              </a>
+
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-hairline pressable"
+              >
+                <span>Resume</span>
+                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
               </a>
 
               <button
                 type="button"
                 onClick={onCopyEmail}
-                className="btn-secondary pressable"
+                className="btn-hairline pressable"
               >
                 {emailCopied ? (
                   <>
-                    <Check size={15} style={{ color: 'var(--accent-emerald)' }} aria-hidden="true" />
-                    <span>Email copied</span>
+                    <Check size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
+                    <span>Copied email</span>
                   </>
                 ) : (
                   <>
-                    <Copy size={14} style={{ color: 'var(--ink-secondary)' }} aria-hidden="true" />
+                    <Copy size={13.5} style={{ color: 'var(--ink-secondary)' }} aria-hidden="true" />
                     <span>{PROFILE.email}</span>
                   </>
                 )}
               </button>
             </div>
-
-            <div className="hero-meta-links">
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-link pressable"
-              >
-                <GitHubIcon size={14} />
-                <span>GitHub</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-link pressable"
-              >
-                <LinkedInIcon size={14} />
-                <span>LinkedIn</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-
-              <button
-                type="button"
-                onClick={onOpenPalette}
-                className="text-link desktop-only-cmd pressable"
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }}
-              >
-                <Command size={12} aria-hidden="true" />
-                <span>K to search</span>
-              </button>
-            </div>
           </div>
+        </div>
 
-          {/* Right Column: Interactive Architecture Specimen Switcher */}
-          <div className="specimen-frame" aria-label="System highlights preview">
-            <div className="specimen-top-bar">
-              <div className="specimen-tabs" role="tablist" aria-label="Featured systems">
-                {SPECIMENS.map((item, idx) => {
+        <div className="hero-stage-outer">
+          <div
+            ref={stageRef}
+            className="hero-cinema-stage"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
+            <video
+              ref={videoRef}
+              className="hero-video-layer"
+              src={videoSrc}
+              poster={posterSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+            />
+            <div className="stage-vignette" aria-hidden="true" />
+
+            <div className="stage-top-badge">SELECTED BUILDS · 2025–2026</div>
+
+            <div className="hero-glass-dock">
+              <div className="dock-left">
+                <AnimatePresence mode="wait" initial={false}>
+                  <Motion.div
+                    key={current.id}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    <h2 className="dock-title">{current.title}</h2>
+                    <p className="dock-outcome">{current.outcome}</p>
+                  </Motion.div>
+                </AnimatePresence>
+
+                <a href={`#${current.id}`} className="dock-jump-link pressable">
+                  <span>Jump to project</span>
+                  <ArrowDown size={13.5} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="dock-tabs" role="tablist" aria-label="Featured builds showcase">
+                {SHOWCASE_BUILDS.map((item, idx) => {
                   const isActive = idx === activeIdx;
                   return (
                     <button
@@ -172,142 +232,25 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenCaseStudy, onOpen
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setActiveIdx(idx)}
-                      className={`specimen-tab pressable ${isActive ? 'active' : ''}`}
+                      onClick={() => {
+                        setActiveIdx(idx);
+                        setPaused(true);
+                      }}
+                      className={`dock-tab-btn pressable ${isActive ? 'active' : ''}`}
                     >
                       {isActive && (
                         <Motion.span
-                          layoutId="hero-specimen-tab"
-                          className="specimen-tab-bg"
+                          layoutId="hero-dock-pill"
+                          className="dock-tab-pill"
                           transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                         />
                       )}
-                      {item.short}
+                      {item.tab}
                     </button>
                   );
                 })}
               </div>
-              <span
-                className="font-mono"
-                style={{ fontSize: '0.72rem', color: 'var(--ink-muted)', flexShrink: 0 }}
-              >
-                0{activeIdx + 1}/05
-              </span>
             </div>
-
-            <AnimatePresence mode="wait" initial={false}>
-              <Motion.div
-                key={current.id}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                className="specimen-stage"
-              >
-                <div>
-                  <div
-                    className="font-mono"
-                    style={{
-                      fontSize: '0.72rem',
-                      color: 'var(--ink-muted)',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    {current.label}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '1.0625rem',
-                      fontWeight: 500,
-                      letterSpacing: '-0.02em',
-                      lineHeight: 1.4,
-                      color: 'var(--ink)',
-                      marginBottom: '16px',
-                    }}
-                  >
-                    {current.headline}
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                      gap: '10px',
-                    }}
-                  >
-                    {current.metrics.map((m) => (
-                      <div
-                        key={m.key}
-                        style={{
-                          padding: '11px 13px',
-                          borderRadius: '10px',
-                          background: 'var(--surface)',
-                          border: '1px solid var(--border)',
-                        }}
-                      >
-                        <div
-                          style={{
-                            fontSize: '0.72rem',
-                            color: 'var(--ink-muted)',
-                            marginBottom: '4px',
-                          }}
-                        >
-                          {m.key}
-                        </div>
-                        <div
-                          className="font-mono"
-                          style={{
-                            fontSize: '0.8125rem',
-                            fontWeight: 500,
-                            color: TONE_COLOR[m.tone] || 'var(--ink)',
-                          }}
-                        >
-                          {m.val}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    paddingTop: '14px',
-                    borderTop: '1px solid var(--border)',
-                  }}
-                >
-                  <code
-                    className="font-mono"
-                    style={{
-                      fontSize: '0.72rem',
-                      color: 'var(--ink-secondary)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      maxWidth: '100%',
-                    }}
-                  >
-                    {current.codeLine}
-                  </code>
-
-                  {project && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenCaseStudy(project)}
-                      className="link-action pressable"
-                      style={{ color: 'var(--ink)', fontSize: '0.8rem' }}
-                    >
-                      <span>Case Study</span>
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </Motion.div>
-            </AnimatePresence>
           </div>
         </div>
       </div>
