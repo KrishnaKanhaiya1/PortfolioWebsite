@@ -1,165 +1,167 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Search,
   ArrowRight,
-  Sun,
-  Moon,
+  ArrowUpRight,
+  Check,
   Copy,
   FileText,
-  Zap,
-  Layers,
-  ExternalLink,
-  X,
+  Moon,
+  Search,
+  Sun,
 } from 'lucide-react';
-import { CHAPTERS, ECU_SYSTEM, PROFILE } from '../data/portfolio';
+import { PROFILE, PROJECTS } from '../data/portfolio';
 
 export default function CommandPalette({
   onClose,
   theme,
   onToggleTheme,
-  viewMode,
-  onSetViewMode,
-  onNavigateStop,
   onCopyEmail,
+  emailCopied,
+  onOpenCaseStudy,
 }) {
   const [query, setQuery] = useState('');
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
-  const commands = useMemo(() => {
-    const stopCommands = CHAPTERS.map((ch) => ({
-      id: `jump-${ch.id}`,
-      group: 'Route Stops',
-      label: `Stop ${ch.stopNumber} · ${ch.title}`,
-      hint: ch.kind,
+  const allItems = useMemo(() => {
+    const projectActions = PROJECTS.map((p) => ({
+      id: `case-${p.id}`,
+      group: 'Case Studies',
+      label: `${p.name} — ${p.category}`,
+      hint: 'Case Study',
       icon: ArrowRight,
-      run: () => {
-        onNavigateStop(ch.id);
+      perform: () => {
+        onOpenCaseStudy(p);
         onClose();
       },
     }));
 
-    return [
-      ...stopCommands,
-      {
-        id: 'jump-ecu',
-        group: 'Route Stops',
-        label: `Detour · ${ECU_SYSTEM.title}`,
-        hint: 'C++17 · POSIX',
-        icon: ArrowRight,
-        run: () => {
-          onNavigateStop(ECU_SYSTEM.id);
-          onClose();
-        },
-      },
-      {
-        id: 'toggle-scan',
-        group: 'Evaluator Tools',
-        label: viewMode === 'scan' ? 'Switch to Full Design & Engineering View' : 'Switch to 60-Second Scan Mode',
-        hint: 'Toggle view',
-        icon: viewMode === 'scan' ? Layers : Zap,
-        run: () => {
-          onSetViewMode(viewMode === 'scan' ? 'full' : 'scan');
-          onClose();
-        },
-      },
-      {
-        id: 'open-resume',
-        group: 'Evaluator Tools',
-        label: 'Open Resume PDF',
-        hint: 'New tab',
-        icon: FileText,
-        run: () => {
-          window.open(resumeHref, '_blank', 'noopener,noreferrer');
-          onClose();
-        },
-      },
+    const quickActions = [
       {
         id: 'copy-email',
-        group: 'Evaluator Tools',
-        label: `Copy Email (${PROFILE.email})`,
+        group: 'Actions',
+        label: emailCopied ? 'Email copied to clipboard' : `Copy email (${PROFILE.email})`,
         hint: 'Clipboard',
-        icon: Copy,
-        run: () => {
+        icon: emailCopied ? Check : Copy,
+        perform: () => {
           onCopyEmail();
           onClose();
         },
       },
       {
-        id: 'toggle-theme',
-        group: 'Evaluator Tools',
-        label: theme === 'dark' ? 'Switch to Light Theme (Map White)' : 'Switch to Dark Theme (Ink Navy)',
-        hint: 'Theme',
-        icon: theme === 'dark' ? Sun : Moon,
-        run: () => {
-          onToggleTheme();
+        id: 'resume',
+        group: 'Actions',
+        label: 'Open Resume (PDF)',
+        hint: 'New tab',
+        icon: FileText,
+        perform: () => {
+          window.open(resumeHref, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
       {
-        id: 'jump-experience',
-        group: 'Sections',
-        label: 'Experience & Honors',
+        id: 'theme',
+        group: 'Actions',
+        label: theme === 'dark' ? 'Switch to Silk Light theme' : 'Switch to Obsidian Dark theme',
+        hint: 'Theme',
+        icon: theme === 'dark' ? Sun : Moon,
+        perform: () => {
+          onToggleTheme();
+          onClose();
+        },
+      },
+    ];
+
+    const links = [
+      {
+        id: 'nav-work',
+        group: 'Navigate',
+        label: 'Jump to Selected Work',
+        hint: '#work',
+        icon: ArrowRight,
+        perform: () => {
+          onClose();
+          document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
+        id: 'nav-exp',
+        group: 'Navigate',
+        label: 'Jump to Experience & Stack',
         hint: '#experience',
         icon: ArrowRight,
-        run: () => {
+        perform: () => {
           onClose();
           document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
-        id: 'jump-meta',
-        group: 'Sections',
-        label: 'Meta Case Study (Before -> After)',
-        hint: '#meta-design-study',
-        icon: ArrowRight,
-        run: () => {
-          onClose();
-          document.getElementById('meta-design-study')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      },
-      {
-        id: 'open-github',
+        id: 'ext-gh',
         group: 'Profiles',
-        label: 'GitHub (@KrishnaKanhaiya1)',
+        label: 'GitHub — KrishnaKanhaiya1',
         hint: 'External',
-        icon: ExternalLink,
-        run: () => {
+        icon: ArrowUpRight,
+        perform: () => {
           window.open(PROFILE.github, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
       {
-        id: 'open-linkedin',
+        id: 'ext-li',
         group: 'Profiles',
         label: 'LinkedIn Profile',
         hint: 'External',
-        icon: ExternalLink,
-        run: () => {
+        icon: ArrowUpRight,
+        perform: () => {
           window.open(PROFILE.linkedin, '_blank', 'noopener,noreferrer');
           onClose();
         },
       },
+      {
+        id: 'ext-lc',
+        group: 'Profiles',
+        label: 'LeetCode Profile (500+ DSA solved)',
+        hint: 'External',
+        icon: ArrowUpRight,
+        perform: () => {
+          window.open(PROFILE.leetcode, '_blank', 'noopener,noreferrer');
+          onClose();
+        },
+      },
+      {
+        id: 'ext-cf',
+        group: 'Profiles',
+        label: 'Codeforces (Specialist · 1422 Max)',
+        hint: 'External',
+        icon: ArrowUpRight,
+        perform: () => {
+          window.open(PROFILE.codeforces, '_blank', 'noopener,noreferrer');
+          onClose();
+        },
+      },
     ];
-  }, [theme, viewMode, resumeHref, onClose, onCopyEmail, onNavigateStop, onSetViewMode, onToggleTheme]);
+
+    return [...quickActions, ...projectActions, ...links];
+  }, [emailCopied, onClose, onCopyEmail, onOpenCaseStudy, onToggleTheme, resumeHref, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return commands;
-    return commands.filter(
-      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)
+    if (!q) return allItems;
+    return allItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q)
     );
-  }, [commands, query]);
+  }, [allItems, query]);
+
+  const safeIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
   useEffect(() => {
-    const prevFocus = document.activeElement;
-    requestAnimationFrame(() => inputRef.current?.focus());
-    return () => {
-      if (prevFocus && typeof prevFocus.focus === 'function') {
-        prevFocus.focus();
-      }
-    };
+    const id = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
   }, []);
 
   useEffect(() => {
@@ -169,93 +171,120 @@ export default function CommandPalette({
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIdx((i) => (filtered.length ? (i + 1) % filtered.length : 0));
+        setActiveIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIdx((i) => (filtered.length ? (i - 1 + filtered.length) % filtered.length : 0));
-      } else if (e.key === 'Enter' && filtered[selectedIdx]) {
+        setActiveIndex((i) =>
+          filtered.length ? (i - 1 + filtered.length) % filtered.length : 0
+        );
+      } else if (e.key === 'Enter' && filtered[safeIndex]) {
         e.preventDefault();
-        filtered[selectedIdx].run();
+        filtered[safeIndex].perform();
       }
     };
-
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [filtered, selectedIdx, onClose]);
+  }, [filtered, onClose, safeIndex]);
 
   return (
     <div
-      className="cmd-backdrop"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      className="palette-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command menu"
+      onClick={onClose}
     >
-      <div
-        className="cmd-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command Palette"
-      >
-        <div className="cmd-input-row">
-          <Search size={16} aria-hidden="true" className="cmd-search-icon" />
+      <div className="palette-box" onClick={(e) => e.stopPropagation()}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            padding: '14px 16px',
+            borderBottom: '1px solid var(--border)',
+          }}
+        >
+          <Search size={16} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setSelectedIdx(0);
+              setActiveIndex(0);
             }}
-            placeholder="Jump to project stop, toggle scan mode, open resume…"
-            aria-label="Search commands and route stops"
-            className="cmd-input"
-            autoComplete="off"
-            spellCheck={false}
+            placeholder="Search projects, actions, or links..."
+            aria-label="Search commands"
+            className="palette-input"
           />
           <button
             type="button"
-            className="icon-btn"
             onClick={onClose}
-            aria-label="Close command palette"
-            style={{ width: 32, height: 32 }}
+            className="kbd-cap pressable"
+            aria-label="Close menu"
           >
-            <X size={15} />
+            ESC
           </button>
         </div>
 
-        <div className="cmd-list" role="listbox" aria-label="Available actions">
+        <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '6px' }}>
           {filtered.length === 0 ? (
-            <div className="cmd-empty">No matching stop or command.</div>
+            <div
+              style={{
+                padding: '28px 16px',
+                textAlign: 'center',
+                fontSize: '0.875rem',
+                color: 'var(--ink-muted)',
+              }}
+            >
+              No matching commands for &ldquo;{query}&rdquo;
+            </div>
           ) : (
-            filtered.map((cmd, idx) => {
-              const Icon = cmd.icon;
-              const isSelected = idx === selectedIdx;
+            filtered.map((item, idx) => {
+              const Icon = item.icon;
+              const isSelected = idx === safeIndex;
               return (
                 <button
-                  key={cmd.id}
+                  key={item.id}
                   type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`cmd-item ${isSelected ? 'selected' : ''}`}
-                  onMouseEnter={() => setSelectedIdx(idx)}
-                  onClick={cmd.run}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={item.perform}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '10px 12px',
+                    borderRadius: '9px',
+                    textAlign: 'left',
+                    background: isSelected ? 'var(--surface-active)' : 'transparent',
+                    color: isSelected ? 'var(--ink)' : 'var(--ink-secondary)',
+                  }}
                 >
-                  <span className="cmd-item-left">
-                    <Icon size={15} aria-hidden="true" />
-                    <span>{cmd.label}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                    <Icon size={15} style={{ flexShrink: 0, opacity: 0.8 }} aria-hidden="true" />
+                    <span
+                      style={{
+                        fontSize: '0.875rem',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <span
+                    className="font-mono"
+                    style={{ fontSize: '0.7rem', color: 'var(--ink-muted)', flexShrink: 0 }}
+                  >
+                    {item.hint}
                   </span>
-                  <span className="cmd-item-hint">{cmd.hint}</span>
                 </button>
               );
             })
           )}
-        </div>
-
-        <div className="cmd-footer">
-          <span>↑↓ Navigate</span>
-          <span>Enter Run</span>
-          <span>Esc Close</span>
         </div>
       </div>
     </div>

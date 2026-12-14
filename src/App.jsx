@@ -1,192 +1,123 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { Check, Layers, Zap, Command } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Check } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import RouteSpine from './components/RouteSpine';
-import ScanView from './components/ScanView';
-import ProjectChapter from './components/ProjectChapter';
-import EcuDetourSection from './components/EcuDetourSection';
-import ExperienceLedger from './components/ExperienceLedger';
-import StackMatrix from './components/StackMatrix';
-import MetaCaseStudy from './components/MetaCaseStudy';
-import TerminusContact from './components/TerminusContact';
+import WorkGrid from './components/WorkGrid';
+import ExperienceSection from './components/ExperienceSection';
+import Footer from './components/Footer';
+import CaseStudyDrawer from './components/CaseStudyDrawer';
 import CommandPalette from './components/CommandPalette';
-import { CHAPTERS, PROFILE } from './data/portfolio';
+import { PROFILE } from './data/portfolio';
+
+function readInitialTheme() {
+  try {
+    const saved = localStorage.getItem('kk-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'dark';
+}
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem('kk-route-theme');
-      return saved === 'dark' || saved === 'light' ? saved : 'light';
-    } catch {
-      return 'light';
-    }
-  });
-  const [viewMode, setViewMode] = useState('full'); // 'full' | 'scan'
+  const [theme, setTheme] = useState(readInitialTheme);
+  const [selectedProject, setSelectedProject] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
-  const journeyRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme;
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.dataset.theme = theme;
     try {
-      localStorage.setItem('kk-route-theme', theme);
+      localStorage.setItem('kk-theme', theme);
     } catch {
-      // Ignore private mode storage restriction
+      // ignore storage errors
+    }
+    const meta = document.getElementById('meta-theme-color');
+    if (meta) {
+      meta.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#08090B');
     }
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
-
-  // Global Cmd+K / Ctrl+K listener
   useEffect(() => {
-    const onKeyDown = (e) => {
+    const handleGlobalKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKey);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
-  const handleNavigateStop = useCallback((stopId) => {
-    setViewMode('full');
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        document.getElementById(stopId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 40);
-    });
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(PROFILE.email);
-      } else {
-        const input = document.createElement('input');
-        input.value = PROFILE.email;
-        document.body.appendChild(input);
-        input.select();
-        document.execCommand('copy');
-        document.body.removeChild(input);
-      }
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2400);
-    } catch {
-      window.location.href = `mailto:${PROFILE.email}`;
+  const handleCopyEmail = useCallback(() => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(PROFILE.email).catch(() => {});
     }
+    setEmailCopied(true);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setEmailCopied(false), 2400);
   }, []);
 
   return (
-    <div>
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-
-      <Navbar
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onOpenPalette={() => setPaletteOpen(true)}
-      />
-
-      <main id="main-content">
-        <Hero
-          onCopyEmail={handleCopyEmail}
-          emailCopied={emailCopied}
-          onNavigateStop={handleNavigateStop}
+    <MotionConfig reducedMotion="user">
+      <div className="studio-backdrop" aria-hidden="true" />
+      <div className="page-shell">
+        <Navbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
 
-        {/* High-utility evaluator bar: 60-Second Scan vs Full View + quick stop index */}
-        <section id="route-view" className="mode-bar-section" aria-label="Evaluation mode switcher">
-          <div className="container mode-bar-inner">
-            <div className="mode-segmented" role="group" aria-label="View density toggle">
-              <button
-                type="button"
-                className={`mode-seg-btn ${viewMode === 'scan' ? 'active' : ''}`}
-                aria-pressed={viewMode === 'scan'}
-                onClick={() => setViewMode('scan')}
-              >
-                <Zap size={14} aria-hidden="true" />
-                <span>60-Second Scan</span>
-              </button>
-              <button
-                type="button"
-                className={`mode-seg-btn ${viewMode === 'full' ? 'active' : ''}`}
-                aria-pressed={viewMode === 'full'}
-                onClick={() => setViewMode('full')}
-              >
-                <Layers size={14} aria-hidden="true" />
-                <span className="hide-on-xs">Full Design &amp; Engineering</span>
-                <span className="show-on-xs">Full View</span>
-              </button>
-            </div>
+        <main>
+          <Hero
+            onCopyEmail={handleCopyEmail}
+            emailCopied={emailCopied}
+            onOpenCaseStudy={setSelectedProject}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
 
-            <div className="quick-route-bar" aria-label="Quick stop links">
-              {CHAPTERS.map((ch) => (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className="quick-stop-link"
-                  onClick={() => handleNavigateStop(ch.id)}
-                >
-                  {ch.stopNumber} {ch.shortTitle}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="quick-stop-link cmd-hint-pill"
-                onClick={() => setPaletteOpen(true)}
-              >
-                <Command size={12} aria-hidden="true" />
-                <span>K Jump</span>
-              </button>
-            </div>
-          </div>
-        </section>
+          <WorkGrid onOpenCaseStudy={setSelectedProject} />
 
-        <div ref={journeyRef} className="journey-shell">
-          <RouteSpine containerRef={journeyRef} triggerKey={viewMode} />
+          <ExperienceSection />
+        </main>
 
-          {viewMode === 'scan' ? (
-            <ScanView onInspectStop={handleNavigateStop} />
-          ) : (
-            <>
-              {CHAPTERS.map((chapter, idx) => (
-                <ProjectChapter key={chapter.id} chapter={chapter} index={idx} />
-              ))}
-              <EcuDetourSection />
-            </>
-          )}
+        <Footer onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
+      </div>
 
-          <ExperienceLedger />
-          <StackMatrix />
-          <MetaCaseStudy />
-          <TerminusContact onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
-        </div>
-      </main>
+      <CaseStudyDrawer
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
 
       {paletteOpen && (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
           theme={theme}
           onToggleTheme={toggleTheme}
-          viewMode={viewMode}
-          onSetViewMode={setViewMode}
-          onNavigateStop={handleNavigateStop}
           onCopyEmail={handleCopyEmail}
+          emailCopied={emailCopied}
+          onOpenCaseStudy={setSelectedProject}
         />
       )}
 
       {emailCopied && (
-        <div className="toast" role="status" aria-live="polite">
-          <Check size={15} />
-          Copied {PROFILE.email}
+        <div className="toast-pill" role="status" aria-live="polite">
+          <Check size={14} aria-hidden="true" />
+          <span>Copied {PROFILE.email}</span>
         </div>
       )}
-    </div>
+    </MotionConfig>
   );
 }

@@ -27,6 +27,7 @@ dist-ssr
 .agent/
 .agents/
 .impeccable/
+.tmp-benchmark/
 skills-lock.json
 PRODUCT.md
 DESIGN.md
