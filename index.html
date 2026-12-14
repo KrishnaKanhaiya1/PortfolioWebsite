@@ -1,66 +1,69 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
     <title>Krishna Kanhaiya | Full-Stack Product Developer</title>
     <meta
       name="description"
-      content="Full-Stack Product Developer shipping travel, SaaS, and AI apps end-to-end with React, Next.js, TypeScript, Node.js, and PostgreSQL. CUSAT CSE · Kochi."
+      content="Full-Stack Product Developer building typed web applications, offline-resilient AI products, and concurrent systems. Available for freelance sprints and internships in Kochi or remote."
     />
-    <meta name="author" content="Krishna Kanhaiya" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEF2F7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A1230" />
 
-    <!-- Favicons -->
+    <!-- Favicon & App Icons -->
     <link rel="icon" type="image/svg+xml" href="/PortfolioWebsite/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/PortfolioWebsite/apple-touch-icon.png" />
+    <meta name="theme-color" content="#08090B" id="meta-theme-color" />
 
-    <!-- OpenGraph / LinkedIn Preview -->
+    <!-- OpenGraph & LinkedIn DM Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/" />
     <meta property="og:title" content="Krishna Kanhaiya | Full-Stack Product Developer" />
     <meta
       property="og:description"
-      content="Full-Stack Product Developer shipping travel, SaaS, and AI products end-to-end across Next.js, TypeScript, Node.js, and PostgreSQL."
+      content="Full-stack web apps, offline-resilient AI tools, and fault-tolerant systems. Interactive engineering artifacts, live demos, and case studies."
     />
     <meta property="og:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
-    <!-- Twitter / X Card -->
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/" />
     <meta name="twitter:title" content="Krishna Kanhaiya | Full-Stack Product Developer" />
     <meta
       name="twitter:description"
-      content="Full-Stack Product Developer shipping travel, SaaS, and AI products end-to-end."
+      content="Full-stack web apps, offline-resilient AI tools, and fault-tolerant systems built end-to-end."
     />
     <meta name="twitter:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
 
-    <!-- Fonts: Bricolage Grotesque + Instrument Sans + JetBrains Mono -->
+    <!-- Fonts: Inter (Display + UI), Newsreader Italic (Editorial Accent), JetBrains Mono (Tabular Telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400..500&display=swap"
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
 
-    <!-- Prevent theme flash & sync mobile status bar on load -->
+    <!-- Synchronize initial theme before first paint (Dark Obsidian default) -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('kk-route-theme');
-          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-          document.documentElement.style.colorScheme = theme;
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          var saved = localStorage.getItem('kk-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.dataset.theme = theme;
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#08090B');
+        } catch {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
         }
       })();
     </script>
-    <script type="module" crossorigin src="/PortfolioWebsite/assets/index-y15d095r.js"></script>
-    <link rel="stylesheet" crossorigin href="/PortfolioWebsite/assets/index-D4VdB11U.css">
+    <script type="module" crossorigin src="/PortfolioWebsite/assets/index-ixwVIbQT.js"></script>
+    <link rel="stylesheet" crossorigin href="/PortfolioWebsite/assets/index-PHII87NH.css">
   </head>
   <body>
     <div id="root"></div>
