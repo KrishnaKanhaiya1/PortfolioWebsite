@@ -116,7 +116,6 @@ export default function App() {
         <Hero
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
-          onOpenBrief={() => setBriefOpen(true)}
         />
         <ManifestoBand />
         <ProductDial onOpenCaseStudy={setSelectedProject} />

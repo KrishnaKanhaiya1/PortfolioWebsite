@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { playDrawer } from '../utils/sound';
 import MagneticButton from './MagneticButton';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Hero({ onCopyEmail, emailCopied, onOpenBrief }) {
+export default function Hero({ onCopyEmail, emailCopied }) {
   const heroRef = useRef(null);
   const stageRef = useRef(null);
   const videoRef = useRef(null);
@@ -75,18 +74,6 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief }) {
             <span className="hero-dot" aria-hidden="true" />
             <span>KOCHI, INDIA · OPEN FOR PRODUCT ENGINEERING &amp; INTERNSHIPS</span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              playDrawer();
-              onOpenBrief();
-            }}
-            className="hero-skip-brief pressable"
-          >
-            <span>Skip to 10-Second Evaluator Brief</span>
-            <ArrowRight size={13.5} aria-hidden="true" />
-          </button>
         </div>
 
         {/* Monumental Display Headline with Embedded Live Video Pill Window */}
