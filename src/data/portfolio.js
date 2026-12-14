@@ -1,9 +1,9 @@
 export const PROFILE = {
   name: 'Krishna Kanhaiya',
-  shortMark: 'kk',
-  role: 'Full-Stack Product Developer',
-  location: 'Kochi, India',
-  availability: 'Available for Freelance & Internship · Kochi, India',
+  headline: 'Full-Stack Product Developer building travel, SaaS & AI apps end-to-end.',
+  proofLine:
+    'B.Tech CSE at CUSAT Kochi (8.938 CGPA) · Software Engineering Intern at Edu-Learning Spaze · 2× National Hackathon Winner · Codeforces Specialist.',
+  availability: 'Available for freelance & internship · Kochi, India',
   email: 'kanhaiya1krishna@gmail.com',
   github: 'https://github.com/KrishnaKanhaiya1',
   linkedin: 'https://www.linkedin.com/in/krishna-kanhaiya-124080295/',
@@ -13,29 +13,27 @@ export const PROFILE = {
   resumeDownloadName: 'Krishna_Kanhaiya_Resume_2026.pdf',
 };
 
-export const HERO_STATS = [
-  { value: '4', label: 'Live Full-Stack & AI Products' },
-  { value: '2×', label: 'Hackathon Winner' },
-  { value: '1422', label: 'Codeforces Specialist · 500+ DSA' },
-];
-
-export const FEATURED_PRODUCTS = [
+export const CHAPTERS = [
   {
     id: 'arvo-frontdesk',
+    stopNumber: '01',
+    shortTitle: 'Arvo Frontdesk',
     title: 'Arvo Frontdesk',
-    subtitle: 'Real-Time Support Ticketing & SLA Engine',
-    category: 'Full-Stack SaaS',
-    badge: 'SaaS · PostgreSQL + CAS',
-    filterGroup: 'saas',
-    preview: 'previews/arvo-frontdesk.webp',
-    previewAlt: 'Arvo Frontdesk live operational SLA dashboard showing active queues, ARV-101 ticket view, and SLA timers',
+    subtitle: 'Real-Time Support & Deterministic SLA Engine',
+    kind: 'Full-Stack SaaS',
     domain: 'arvo-frontdesk.vercel.app',
-    pitch:
-      'Replaces brittle support spreadsheets with a deterministic IST business-hours SLA engine, strict tenant/note boundaries, and optimistic concurrency control.',
-    engineered: [
-      'Engineered full-stack ticket workflows (Next.js/React, TypeScript, Express, Prisma, PostgreSQL) with atomic Compare-And-Swap versioning returning 409 Conflict on simultaneous agent updates.',
-      'Built a deterministic IST (09:30–18:30 Mon–Fri) SLA calculation engine supporting priority escalation carryover, holiday exclusions, and automatic pause/resume clocks.',
-      'Isolated internal team notes in a separate PostgreSQL table + role middleware, enforced immutable audit logs via DB triggers, and verified flows with Vitest tests.',
+    preview: 'previews/arvo-frontdesk.webp',
+    thumb: 'previews/thumbs/arvo-frontdesk.webp',
+    previewAlt:
+      'Arvo Frontdesk workspace showing operational ticket queues, ARV-101 thread, internal note isolation, and IST SLA metrics',
+    problem:
+      'Support teams using shared spreadsheets hit double-replies on the same ticket, leaked internal staff notes to customers, and miscalculated SLA deadlines across weekends and holidays.',
+    built:
+      'Built a full-stack React 19, TypeScript, Express, Prisma, and PostgreSQL workspace with atomic Compare-And-Swap ticket versioning, a deterministic Mon–Fri 09:30–18:30 IST SLA engine, physically isolated internal notes, and database-trigger immutable audit logs.',
+    highlights: [
+      'Conditional updateMany({ id, version }) throws 409 Conflict (VERSION_MISMATCH) on concurrent claims or replies.',
+      'SLA engine excludes weekends and 21 gazetted holidays, pauses while waiting on customer, and carries elapsed minutes across escalations.',
+      'Vercel edge rewrites (/api/* → Render API) enforce same-origin cookies across frontend and PostgreSQL backend.',
     ],
     stack: ['React 19', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Tailwind CSS', 'Vitest'],
     links: {
@@ -43,108 +41,138 @@ export const FEATURED_PRODUCTS = [
       github: 'https://github.com/KrishnaKanhaiya1/arvo-frontdesk',
     },
     caseStudy: {
-      demoHint:
-        'Live workspace includes 1-click Lead, Agent, and Client demo personas (Render API may take ~15s on first cold wake).',
-      problem:
-        'Support teams operating on shared spreadsheets suffered from simultaneous double-replies by agents, accidental leakage of internal staff notes to customers, and inconsistent SLA breach calculations across weekends and holidays.',
-      productCraft:
-        'Designed a keyboard-first split-pane triage console with real-time SLA urgency sorting, visual SLA progress bars, a mistake-proof amber-highlighted Internal Note composer, and 1-click demo persona switching for instant evaluation.',
-      architecture: [
-        'Atomic Compare-And-Swap (`version` increment in `updateMany`) eliminates race conditions during concurrent ticket claims and status transitions.',
-        'Physical `internal_notes` table isolation paired with `requireAgentRole` guarantees zero leakage on customer API routes.',
-        'PostgreSQL `prevent_audit_log_modification` trigger blocks `UPDATE` and `DELETE` on audit history at the database engine level.',
-        'Vercel edge rewrites (`/api/:path*` → Render API) keep authentication cookies strictly same-origin.',
+      demoNote:
+        'Live app provides 1-click Lead, Agent, and Client demo sign-in (Render API may take ~15s on first cold wake).',
+      architectureCode: `// Atomic Compare-And-Swap in backend/src/routes/tickets.ts
+const updateRes = await tx.ticket.updateMany({
+  where: { id: ticket.id, version: body.version },
+  data: { assigneeId: targetAssigneeId, status: 'ASSIGNED', version: { increment: 1 } }
+});
+if (updateRes.count !== 1) {
+  throw new AppError(409, 'VERSION_MISMATCH', 'Ticket was modified by another agent.');
+}`,
+      notes: [
+        'Separated internal_notes into an isolated PostgreSQL table guarded by requireAgentRole middleware.',
+        'Enforced prevent_audit_log_modification trigger in PostgreSQL to reject UPDATE/DELETE on audit trails.',
+        'Verified concurrency and SLA edge cases with automated Vitest suites.',
       ],
     },
+    layoutVariant: 'split-right',
   },
   {
     id: 'smarttour',
+    stopNumber: '02',
+    shortTitle: 'SmartTour',
     title: 'SmartTour',
-    subtitle: 'Autonomous Multi-Agent AI Travel Planner',
-    category: 'Consumer AI Product',
-    badge: 'AI Product · 6 Sub-Agents',
-    filterGroup: 'ai',
-    preview: 'previews/smarttour.webp',
-    previewAlt: 'SmartTour multi-agent travel companion dashboard displaying AI Journey Planner, Food Expert, Translator, and Emergency Hub',
+    subtitle: 'Multi-Agent AI Travel Companion',
+    kind: 'Travel & Consumer AI',
     domain: 'smarttour-test.vercel.app',
-    pitch:
-      'Consumer AI travel product that generates structured day-by-day itineraries, culinary picks, translation across 16+ languages, and safety advisories in one workspace.',
-    engineered: [
-      'Orchestrated specialized sub-agents in Next.js 16 & React via Google Gemini API, enforcing Zod output schemas and fallback handling to eliminate malformed UI states.',
-      'Integrated external REST APIs for places, hotels, restaurants, weather, and routing alongside a client-side budget tracker.',
-      'Built offline-first trip persistence using Dexie (IndexedDB) so saved itineraries stay accessible even without network connectivity.',
+    preview: 'previews/smarttour.webp',
+    thumb: 'previews/thumbs/smarttour.webp',
+    previewAlt:
+      'SmartTour dashboard displaying 6 active AI agents, smart itinerary planner, food expert, 16+ language translator, and emergency hub',
+    problem:
+      'Travelers bounce between separate tools for itineraries, dining, routes, weather, translation, and budgeting—and raw LLM responses frequently break strict frontend UI shapes.',
+    built:
+      'Built a Next.js 16 and React consumer travel app orchestrating 6 specialized AI agents over Google Gemini with multi-key rotation, model fallback, strict Zod schema validation, external REST APIs, and Dexie IndexedDB offline trip storage.',
+    highlights: [
+      'Coordinates User Context, Itinerary Planner, Food Expert, Translation Agent, Guide Matcher, and Safety Advisor.',
+      'Validates LLM outputs against ItinerarySchema (Zod) with retry-with-compactness and safe fallback handling.',
+      'Persists itineraries and budget expenses locally in Dexie (IndexedDB) for offline access while traveling.',
     ],
-    stack: ['Next.js 16', 'React 19', 'JavaScript', 'Tailwind CSS', 'Gemini API', 'Zod', 'Dexie'],
+    stack: ['Next.js 16', 'React 19', 'JavaScript', 'Tailwind CSS', 'Google Gemini API', 'Zod', 'Dexie'],
     links: {
       live: 'https://smarttour-test.vercel.app/',
       github: 'https://github.com/KrishnaKanhaiya1/smartTour',
     },
     caseStudy: {
-      demoHint:
-        'Click "Use Demo Evaluator Credentials" on the login screen for instant access to the 6-agent travel workspace.',
-      problem:
-        'Travelers stitch together separate apps for itineraries, food spots, routing, weather, translation, and budgeting—and raw LLM outputs frequently break rigid UI components.',
-      productCraft:
-        'Crafted a unified dark-glass travel concierge with instant trip parameter sliders (budget, duration, mood, companion type), 16+ language translation, quick-access emergency SOS, and offline saved trips.',
-      architecture: [
-        'Master orchestrator coordinates parallel sub-agent generation for itinerary, food, safety, translation, and local guides.',
-        'Strict Zod validation + defensive fallback normalization guarantees renderable JSON schedules from LLM responses.',
-        'Dexie IndexedDB layer persists generated itineraries and budget logs locally in the browser.',
+      demoNote:
+        'Use the "Use Demo Evaluator Credentials" button on the login view for immediate access to the 6-agent workspace.',
+      architectureCode: `// Zod enforcement in smarttour-test/lib/validation.js
+export const ItinerarySchema = z.object({
+  destination: z.string(),
+  duration: z.number().int(),
+  itinerary: z.object({
+    days: z.array(DaySchema),
+    totalEstimatedCost: z.string().default('N/A'),
+    transportTips: z.string().default('Use public transport or registered cabs.'),
+  }),
+});`,
+      notes: [
+        'Sequential request queue with 1.5s rate pacing plus parallel key racing and model fallback (gemini-2.5-flash → 2.0-flash → 2.0-flash-lite).',
+        'Integrates /api/agent/*, /api/places, /api/hotels, /api/restaurants, /api/weather, and /api/directions.',
+        'Pairs itinerary generation with a client-side trip expense parser and 16+ language translator.',
       ],
     },
+    layoutVariant: 'wide-left',
   },
   {
     id: 'smart-incentive-calculator',
+    stopNumber: '03',
+    shortTitle: 'Smart Incentive',
     title: 'Smart Incentive Calculator',
-    subtitle: 'Nippon Toyota — Payroll & Commission Engine',
-    category: 'Full-Stack SaaS',
-    badge: 'FinOps · Next.js + Prisma',
-    filterGroup: 'saas',
-    preview: 'previews/smart-incentive.webp',
-    previewAlt: 'Nippon Toyota Admin Configuration analytics dashboard showing gross vehicles sold, total incentive outlay, and sales officer leaderboard',
+    subtitle: 'Nippon Toyota — Dealership Payroll & Slab Engine',
+    kind: 'Full-Stack FinOps',
     domain: 'nippy-toyota-app.vercel.app',
-    pitch:
-      'Automates multi-tier dealership sales incentive and payroll calculations with dynamic admin slab rules, live officer payout estimators, and audit-locked approvals.',
-    engineered: [
-      'Built dual-role Next.js 16 & TypeScript portals backed by PostgreSQL + Prisma for admin slab configuration, monthly log verification, and officer sales logging.',
-      'Engineered a continuous, gap-free dynamic tier configurator with real-time overlap validation, Gemini AI slab suggestions, and snapshot history logs.',
-      'Implemented live payout projection sliders, Recharts executive analytics, and print-ready PDF commission statements via jsPDF.',
+    preview: 'previews/smart-incentive.webp',
+    thumb: 'previews/thumbs/smart-incentive.webp',
+    previewAlt:
+      'Nippon Toyota Dynamic Tier Configuration Engine showing continuous commission brackets from 1–3 units up to 13–20 units',
+    problem:
+      'Dealership sales commissions across tiered unit slabs were reconciled manually in spreadsheets, causing overlapping bracket rules, slow payout visibility, and unverified monthly edits.',
+    built:
+      'Developed a dual-portal Next.js 16, TypeScript, Prisma, and PostgreSQL application for configuring gap-free commission slabs, logging monthly vehicle volumes, approving payouts, and generating PDF statements.',
+    highlights: [
+      'Real-time sequential slab validation blocks gaps or overlaps before persisting commission updates to PostgreSQL.',
+      'Sales Officer workspace pairs +/- unit steppers, radial milestone target rings, earnings simulator, and jsPDF statement export.',
+      'Admin console adds Recharts analytics, model draft/live toggles, Gemini AI slab suggestions, and immutable SlabHistoryLog snapshots.',
     ],
-    stack: ['Next.js 16', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind v4', 'Recharts', 'jsPDF', 'Vitest'],
+    stack: ['Next.js 16', 'TypeScript', 'PostgreSQL', 'Prisma', 'Tailwind CSS', 'Recharts', 'jsPDF', 'Vitest'],
     links: {
       live: 'https://nippy-toyota-app.vercel.app/',
       github: 'https://github.com/KrishnaKanhaiya1/Smart-Incentive-Calculator',
     },
     caseStudy: {
-      demoHint:
-        'Use the "Quick Access" cards on the landing page to explore either the Admin Configuration Panel (Rajesh Kumar) or Sales Officer Portal (Anita Sharma).',
-      problem:
-        'Dealership sales commissions across tiered unit slabs were tracked manually, leading to overlapping bracket definitions, delayed payout visibility for sales officers, and unverified monthly edits.',
-      productCraft:
-        'Built tactile +/- volume steppers, radial target milestone rings, an interactive earnings simulator, and instant PDF payout statements—paired with an executive admin console.',
-      architecture: [
-        'Prisma PostgreSQL schema models `CarModel`, `IncentiveSlab`, `SalesLog` (unique per user/model/month/year), and immutable `SlabHistoryLog` snapshots.',
-        'Server-side sequential slab validation blocks gaps or overlaps before persisting commission changes.',
-        'Vitest test suite verifies core incentive calculation and slab boundary logic.',
+      demoNote:
+        'Landing page provides Quick Access buttons to open either Rajesh Kumar (Admin) or Anita Sharma (Sales Officer).',
+      architectureCode: `// Relational uniqueness & snapshot audit in prisma/schema.prisma
+model SalesLog {
+  id         String @id @default(uuid())
+  userId     String
+  carModelId String
+  quantity   Int
+  month      Int
+  year       Int
+  @@unique([userId, carModelId, month, year])
+}`,
+      notes: [
+        'All PDF statements format currency in standard Rs. notation to avoid font glyph issues across PDF viewers.',
+        'Approved monthly submissions lock against further edits with verification timestamps.',
+        'Core tier calculation logic is covered by automated Vitest unit tests.',
       ],
     },
+    layoutVariant: 'editorial-band',
   },
   {
     id: 'coastguard-ai',
+    stopNumber: '04',
+    shortTitle: 'CoastGuard AI',
     title: 'CoastGuard AI',
-    subtitle: 'Maritime Hazard & Early Warning System',
-    category: 'AI & Geospatial',
-    badge: 'Zyfer Hackathon Winner',
-    filterGroup: 'ai',
-    preview: 'previews/coastguard-ai.webp',
-    previewAlt: 'CoastGuard AI live Streamlit dashboard showing Kochi coastal flood risk assessment, bioshield protection, and environmental controls',
+    subtitle: 'Maritime Flood & Cyclone Early Warning System',
+    kind: 'Zyfer Hackathon Winner',
     domain: 'coastguard-by-krishna-kanhaiya.streamlit.app',
-    pitch:
-      'Winner of Zyfer National Hackathon — fuses satellite geospatial indicators with crowdsourced indigenous coastal observations for hyperlocal flood and cyclone risk alerts.',
-    engineered: [
-      'Combined satellite environmental inputs (sea surface trends, mangrove bioshield width, tide & rainfall telemetry) into a transparent multi-factor risk scoring engine.',
-      'Built interactive Folium flood-zone maps, cyclone tracking views, community observation reporting, and shelter evacuation routing.',
-      'Engineered modular Python data-fusion, vessel alerting, and validation services deployed to Streamlit Cloud.',
+    preview: 'previews/coastguard-ai.webp',
+    thumb: 'previews/thumbs/coastguard-ai.webp',
+    previewAlt:
+      'CoastGuard AI dashboard for Kochi coastal area showing risk score, mangrove bioshield protection, and flood alerting controls',
+    problem:
+      'Regional weather advisories lack street-level coastal risk nuance and omit ground observations from local fishing communities and mangrove bioshield conditions.',
+    built:
+      'Built a Python and Streamlit early warning console that fuses satellite environmental indicators, tide/rainfall inputs, mangrove width, and crowdsourced community reports into hyperlocal risk scores and evacuation routes.',
+    highlights: [
+      'Won 1st Place at Zyfer National Hackathon for practical coastal climate resilience.',
+      'Separates geospatial scoring, cyclone tracking, community verification, and shelter routing into modular Python modules.',
+      'Includes interactive Folium flood-zone maps and configurable Kochi coastal baselines.',
     ],
     stack: ['Python', 'Streamlit', 'Folium', 'Plotly', 'Pandas', 'NumPy', 'Flask'],
     links: {
@@ -152,41 +180,45 @@ export const FEATURED_PRODUCTS = [
       github: 'https://github.com/KrishnaKanhaiya1/CoastGuardAI',
     },
     caseStudy: {
-      demoHint:
-        'Hosted on Streamlit Community Cloud; if sleeping after inactivity, click the single "Yes, get this app back up!" button to launch the live Kochi coastal dashboard.',
-      problem:
-        'Macro regional cyclone alerts miss hyperlocal coastal vulnerabilities and ignore ground-level sea behavior observations from local fishing communities.',
-      productCraft:
-        'Designed an accessible multi-tab early warning console (defaulting to Kochi coastal baselines) with real-time risk score gauges, interactive hazard sliders, and clear shelter evacuation guidance.',
-      architecture: [
-        'Modular Python engine (`engine.py`, `satellite_intelligence.py`, `community_reports.py`, `cyclone.py`, `routing.py`) isolates geospatial scoring from UI rendering.',
-        'Bioshield protection factor weights mangrove buffer width alongside barometric pressure, tide, and rainfall deltas.',
-        'Validated risk models under hackathon judging to win 1st place at Zyfer National Hackathon.',
+      demoNote:
+        'Hosted on Streamlit Community Cloud; if inactive, click "Yes, get this app back up!" once to wake the container.',
+      architectureCode: `# Modular hazard fusion services in CoastGuardAI
+# engine.py + satellite_intelligence.py + community_reports.py + routing.py
+risk_score = clamp(
+    satellite_base + tide_effect + rainfall_effect - bioshield_protection,
+    0.0, 1.0
+)`,
+      notes: [
+        'Models mangrove bioshield width as a protective damping factor alongside sea state, wind speed, tide, and rainfall.',
+        'Combines quantitative coastal morphology with verified community wave/surge submissions.',
       ],
     },
+    layoutVariant: 'split-left',
   },
 ];
 
-export const ENGINEERING_DEPTH = {
+export const ECU_SYSTEM = {
+  id: 'ecu-server',
+  stopNumber: 'Detour',
   title: 'ECU Telemetry TCP Server',
-  tag: 'Engineering Depth · Systems & Concurrency',
+  subtitle: 'Multithreaded C++ POSIX socket server & 16-byte binary protocol',
   summary:
-    'Multithreaded C++ POSIX socket server ingesting simulated automotive ECU telemetry over a custom 16-byte binary wire protocol with zero ThreadSanitizer data races under 50,000 packets.',
-  highlights: [
-    '8-worker thread pool fed by a bounded mutex + condition-variable connection queue',
-    'Custom 16-byte binary frame (network byte order + XOR checksum) with partial-TCP read_exact() loop',
-    'Load-tested with 50 concurrent ECU clients splitting packets across send() calls; TSan clean',
+    'Built outside web apps to sharpen systems fundamentals: an 8-worker thread pool with a bounded mutex + condition-variable queue that reassembles fragmented TCP streams and validates every 16-byte frame with zero data races under ThreadSanitizer.',
+  metrics: [
+    '8 fixed worker threads · bounded queue (100 fds)',
+    '16-byte packed wire format · htons/htonl + XOR checksum',
+    '50 concurrent ECU clients · 50,000 packets · 0 TSan races',
   ],
-  stack: ['C++17', 'POSIX Sockets', 'Multithreading', 'Binary Protocol', 'ThreadSanitizer'],
+  stack: ['C++17', 'POSIX Sockets', 'Multithreading', 'Binary Wire Protocol', 'ThreadSanitizer'],
   github: 'https://github.com/KrishnaKanhaiya1/ecu-tcp-telemetry',
 };
 
 export const EXPERIENCES = [
   {
-    role: 'Software Engineering Intern',
     company: 'Edu-Learning Spaze',
+    role: 'Software Engineering Intern',
     duration: 'May 2026 – Present',
-    type: 'Full-Stack Product',
+    scope: 'Full-Stack Product · Smart Textbook Platform',
     bullets: [
       'Shipped end-to-end full-stack product features for a Smart Textbook web platform using React, Next.js, REST APIs, and SQL.',
       'Owned the Study Plan module end-to-end, engineering backend CRUD APIs alongside an interactive frontend scheduling interface.',
@@ -195,20 +227,20 @@ export const EXPERIENCES = [
     ],
   },
   {
-    role: 'Backend Developer Intern',
     company: 'Infosys',
+    role: 'Backend Developer Intern',
     duration: 'Sep 2025 – Nov 2025',
-    type: 'Backend & Data Pipelines',
+    scope: 'Backend Services & Python Data Pipelines',
     bullets: [
       'Built backend payload routing logic and a rule-based mapping layer to translate system categories into structured text responses.',
       'Automated large image dataset cleaning, organization, and directory partitioning workflows using Python file I/O scripts.',
     ],
   },
   {
-    role: 'Web Development Intern',
     company: 'VaultofCodes',
+    role: 'Web Development Intern',
     duration: 'Jun 2025 – Jul 2025',
-    type: 'Backend APIs',
+    scope: 'Node.js, Express & MongoDB APIs',
     bullets: [
       'Engineered REST APIs with Node.js, Express.js, and MongoDB featuring schema validation and full CRUD workflows.',
       'Implemented modular routing, request middleware, and centralized error handling across backend endpoints.',
@@ -216,21 +248,21 @@ export const EXPERIENCES = [
   },
 ];
 
-export const CREDENTIALS = [
+export const DISTINCTIONS = [
   {
     label: 'Education',
-    title: 'B.Tech CSE · CUSAT, Kochi',
+    heading: 'B.Tech CSE · CUSAT, Kochi',
     detail: 'CGPA 8.938 / 10.0 · Expected May 2027',
   },
   {
     label: 'Hackathons',
-    title: '2× Winner · Zyfer & HackAthena',
+    heading: 'Winner, Zyfer National Hackathon & HackAthena',
     detail: "Semi-Finalist, Google's The Big Code 2026",
   },
   {
-    label: 'Engineering & DSA',
-    title: 'Codeforces Specialist (Max 1422)',
-    detail: 'Rank 2, IET India Scholarship 2026 (Semi-Final) · 500+ DSA solved',
+    label: 'Algorithms & Awards',
+    heading: 'Rank 2, IET India Scholarship Award 2026 (Semi-Final)',
+    detail: 'Codeforces Specialist (Max 1422) · 500+ DSA problems solved',
     links: [
       { label: 'Codeforces', url: 'https://codeforces.com/profile/krishna_kanhaiya' },
       { label: 'LeetCode', url: 'https://leetcode.com/u/krishnakanhaiya/' },
@@ -238,30 +270,30 @@ export const CREDENTIALS = [
   },
   {
     label: 'Scholastic Honors',
-    title: 'NTSE & INSPIRE Scholar',
-    detail: 'PRMO Qualified (Top 1% nationally in Mathematics)',
+    heading: 'NTSE & INSPIRE Scholar (Govt. of India)',
+    detail: 'Qualified PRMO (Top 1% nationally in Mathematics)',
   },
 ];
 
 export const STACK_LAYERS = [
   {
     layer: 'Frontend & Craft',
-    subtitle: 'Product UI, state & SSR',
-    items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'HTML5 / CSS3', 'Responsive UI', 'SSR'],
+    notes: 'Product UI, state & SSR',
+    items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Responsive UI', 'SSR'],
   },
   {
     layer: 'Backend & APIs',
-    subtitle: 'Services, contracts & safety',
-    items: ['Node.js', 'Express.js', 'REST APIs', 'Schema Validation', 'Middleware', 'Error Handling', 'FastAPI'],
+    notes: 'Contracts, safety & throughput',
+    items: ['Node.js', 'Express.js', 'REST APIs', 'Schema Validation', 'Middleware & Error Handling', 'FastAPI'],
   },
   {
     layer: 'Databases & AI',
-    subtitle: 'Persistence & LLM workflows',
-    items: ['PostgreSQL', 'Prisma ORM', 'MongoDB', 'MySQL', 'SQL', 'Gemini API', 'Structured Outputs'],
+    notes: 'Relational storage & structured LLMs',
+    items: ['PostgreSQL', 'MongoDB', 'MySQL', 'SQL', 'Prisma ORM', 'LLM Integration (Gemini API)', 'Structured Outputs'],
   },
   {
     layer: 'Languages & Tooling',
-    subtitle: 'Foundations, testing & infra',
+    notes: 'Foundations, tests & deployment',
     items: ['TypeScript', 'JavaScript', 'C++', 'Python', 'Git / GitHub', 'Docker', 'Vitest', 'Linux'],
   },
 ];

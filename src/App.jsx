@@ -1,32 +1,33 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Check } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import FeaturedProducts from './components/FeaturedProducts';
-import CaseStudyDrawer from './components/CaseStudyDrawer';
-import ExperienceSection from './components/ExperienceSection';
-import StackSection from './components/StackSection';
-import ContactFooter from './components/ContactFooter';
-import { PROFILE } from './data/portfolio';
+import RouteSpine from './components/RouteSpine';
+import ProjectChapter from './components/ProjectChapter';
+import EcuDetourSection from './components/EcuDetourSection';
+import ExperienceLedger from './components/ExperienceLedger';
+import StackMatrix from './components/StackMatrix';
+import TerminusContact from './components/TerminusContact';
+import { CHAPTERS, PROFILE } from './data/portfolio';
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem('kk-theme');
+      const saved = localStorage.getItem('kk-route-theme');
       return saved === 'dark' || saved === 'light' ? saved : 'light';
     } catch {
       return 'light';
     }
   });
-  const [activeCaseStudy, setActiveCaseStudy] = useState(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const journeyRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem('kk-theme', theme);
+      localStorage.setItem('kk-route-theme', theme);
     } catch {
-      // Ignore storage errors in private browsing
+      // Ignore private mode storage restriction
     }
   }, [theme]);
 
@@ -54,27 +55,30 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-shell">
+    <div>
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
       <main>
         <Hero onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
-        <FeaturedProducts onSelectCaseStudy={setActiveCaseStudy} />
-        <ExperienceSection />
-        <StackSection />
+
+        <div ref={journeyRef} className="journey-shell">
+          <RouteSpine containerRef={journeyRef} />
+
+          {CHAPTERS.map((chapter, idx) => (
+            <ProjectChapter key={chapter.id} chapter={chapter} index={idx} />
+          ))}
+
+          <EcuDetourSection />
+          <ExperienceLedger />
+          <StackMatrix />
+          <TerminusContact onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
+        </div>
       </main>
-
-      <ContactFooter onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
-
-      <CaseStudyDrawer
-        product={activeCaseStudy}
-        onClose={() => setActiveCaseStudy(null)}
-      />
 
       {emailCopied && (
         <div className="toast" role="status" aria-live="polite">
           <Check size={15} />
-          Copied {PROFILE.email} to clipboard
+          Copied {PROFILE.email}
         </div>
       )}
     </div>
