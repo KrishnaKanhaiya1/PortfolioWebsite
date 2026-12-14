@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Krishna Kanhaiya | Full-Stack Product Developer</title>
     <meta
       name="description"
-      content="Full-Stack Product Developer building typed web applications, offline-resilient AI products, and concurrent systems. Available for freelance sprints and internships in Kochi or remote."
+      content="Full-stack product engineer crafting resilient web apps, offline-first AI tools, and low-latency C++ systems."
     />
 
     <!-- Favicon & App Icons -->
     <link rel="icon" type="image/svg+xml" href="/PortfolioWebsite/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/PortfolioWebsite/apple-touch-icon.png" />
-    <meta name="theme-color" content="#08090B" id="meta-theme-color" />
+    <meta name="theme-color" content="#F6F5F1" />
 
     <!-- OpenGraph & LinkedIn DM Preview -->
     <meta property="og:type" content="website" />
@@ -20,7 +20,7 @@
     <meta property="og:title" content="Krishna Kanhaiya | Full-Stack Product Developer" />
     <meta
       property="og:description"
-      content="Full-stack web apps, offline-resilient AI tools, and fault-tolerant systems. Interactive engineering artifacts, live demos, and case studies."
+      content="Building fast, tactile software with systems rigor. Full-stack web applications, offline-first AI products, and concurrent systems."
     />
     <meta property="og:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -32,38 +32,24 @@
     <meta name="twitter:title" content="Krishna Kanhaiya | Full-Stack Product Developer" />
     <meta
       name="twitter:description"
-      content="Full-stack web apps, offline-resilient AI tools, and fault-tolerant systems built end-to-end."
+      content="Full-stack product engineer crafting resilient web apps, offline-first AI tools, and low-latency C++ systems."
     />
     <meta name="twitter:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
 
-    <!-- Fonts: Inter (Display + UI), Newsreader Italic (Editorial Accent), JetBrains Mono (Tabular Telemetry) -->
+    <!-- Typography: Satoshi (Fontshare) + Plus Jakarta Sans + JetBrains Mono (Google Fonts) -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..600;1,14..32,400..500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400..500&display=swap"
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
       rel="stylesheet"
     />
-
-    <!-- Synchronize initial theme before first paint (Dark Obsidian default) -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('kk-theme');
-          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-          var root = document.documentElement;
-          root.classList.remove('light', 'dark');
-          root.classList.add(theme);
-          root.dataset.theme = theme;
-          var meta = document.getElementById('meta-theme-color');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#08090B');
-        } catch {
-          document.documentElement.classList.add('dark');
-          document.documentElement.dataset.theme = 'dark';
-        }
-      })();
-    </script>
-    <script type="module" crossorigin src="/PortfolioWebsite/assets/index-ixwVIbQT.js"></script>
-    <link rel="stylesheet" crossorigin href="/PortfolioWebsite/assets/index-PHII87NH.css">
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/PortfolioWebsite/assets/index-S6Rnn_5c.js"></script>
+    <link rel="stylesheet" crossorigin href="/PortfolioWebsite/assets/index-CDc-fxHN.css">
   </head>
   <body>
     <div id="root"></div>
