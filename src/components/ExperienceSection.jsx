@@ -1,23 +1,23 @@
-import { PROFILE } from '../data/portfolio';
-import { CORE_STACK_ROWS, VERIFIED_HONORS } from '../data/editorial';
+import { CAPABILITIES, PROFILE } from '../data/portfolio';
 
-const INTERNSHIPS = [
+const EXPERIENCE_ENTRIES = [
   {
     org: 'Edu-Learning Spaze',
     role: 'Software Engineering Intern',
     period: 'May 2026 – Present',
+    context: 'Smart Textbook Web Platform · React, Next.js, REST APIs, SQL',
     points: [
       {
         lead: 'Study Plan Engine:',
-        text: 'Owned the SQL CRUD APIs and interactive frontend scheduling UI end-to-end.',
+        body: 'Owned the SQL CRUD APIs and interactive frontend scheduling UI end-to-end.',
       },
       {
-        lead: 'Onboarding & Velocity:',
-        text: 'Built an animated onboarding walkthrough and API mocking layer so frontend and backend shipped in parallel.',
+        lead: 'Onboarding & Dev Velocity:',
+        body: 'Built a step-by-step animated walkthrough and API mocking layer so frontend and backend shipped in parallel.',
       },
       {
         lead: 'SSR Stability:',
-        text: 'Eliminated hydration and runtime crashes by isolating browser-only APIs from server renders.',
+        body: 'Eliminated hydration and runtime crashes by isolating browser-only APIs from server renders.',
       },
     ],
   },
@@ -25,14 +25,15 @@ const INTERNSHIPS = [
     org: 'Infosys',
     role: 'Backend Developer Intern',
     period: 'Sep 2025 – Nov 2025',
+    context: 'Backend Services & Python Data Pipelines',
     points: [
       {
-        lead: 'Routing & Mapping:',
-        text: 'Engineered deterministic payload routing that mapped raw system categories into structured API responses.',
+        lead: 'Routing & Mapping Layer:',
+        body: 'Engineered deterministic payload routing that translated raw system categories into structured API responses.',
       },
       {
-        lead: 'Data Pipelines:',
-        text: 'Automated large dataset cleaning and directory partitioning with Python file I/O scripts.',
+        lead: 'Automated Data Pipelines:',
+        body: 'Built Python file I/O scripts to clean large datasets and partition output directories reliably.',
       },
     ],
   },
@@ -40,114 +41,172 @@ const INTERNSHIPS = [
     org: 'VaultofCodes',
     role: 'Web Development Intern',
     period: 'Jun 2025 – Jul 2025',
+    context: 'Frontend Components & Web Interfaces',
     points: [
       {
-        lead: 'Backend APIs:',
-        text: 'Engineered schema-validated REST CRUD APIs, modular routing middleware, and centralized error handling with Node.js, Express.js, and MongoDB.',
+        lead: null,
+        body: 'Built responsive frontend components and web interfaces during a 2-month web development internship.',
       },
     ],
   },
 ];
 
+const HONORS_LIST = [
+  { label: 'Hackathons', text: 'HackAthena & Zyfer 1st Place' },
+  { label: 'Google', text: "Google The Big Code '26 Semi-Finalist" },
+  { label: 'IET Award', text: 'IET India Scholarship Semi-Final Runner-Up' },
+  { label: 'Algorithms', text: 'Codeforces Specialist · 500+ DSA solved' },
+  { label: 'National Scholars', text: 'NTSE & DST INSPIRE Scholar · PRMO Qualifier' },
+];
+
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="swiss-rail" aria-label="Experience and Recognition">
-      <div className="section-bar">
-        <div>
-          <div className="section-eyebrow">03 / BACKGROUND</div>
-          <h2 className="section-heading">Experience, education &amp; honors.</h2>
+    <section id="experience" className="exp-section">
+      <div className="container">
+        <div className="section-header-row">
+          <h2 className="section-h2">Experience &amp; Recognition</h2>
+          <p className="section-subtitle">{PROFILE.education}</p>
         </div>
-      </div>
 
-      <div className="background-ledger">
-        <div className="ledger-col-left">
-          <div className="section-eyebrow" style={{ marginBottom: 18 }}>INTERNSHIPS</div>
-
+        <div className="exp-split-grid">
           <div>
-            {INTERNSHIPS.map((exp) => (
-              <article key={exp.org} className="exp-entry">
-                <div className="exp-header">
-                  <div>
-                    <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--ink-1)' }}>
-                      {exp.org}
-                    </span>
-                    <span style={{ marginLeft: 8, fontSize: 13.5, color: 'var(--ink-2)' }}>
-                      · {exp.role}
+            <div
+              className="font-mono"
+              style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
+            >
+              INTERNSHIPS
+            </div>
+
+            <div>
+              {EXPERIENCE_ENTRIES.map((item) => (
+                <article key={`${item.org}-${item.period}`} className="exp-entry">
+                  <div className="exp-entry-head">
+                    <div>
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-display)',
+                          fontSize: '18.5px',
+                          fontWeight: 600,
+                          letterSpacing: '-0.02em',
+                          color: 'var(--ink-primary)',
+                        }}
+                      >
+                        {item.org}
+                      </span>
+                      <span
+                        style={{
+                          marginLeft: '10px',
+                          fontSize: '15px',
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {item.role}
+                      </span>
+                    </div>
+
+                    <span
+                      className="font-mono"
+                      style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
+                    >
+                      {item.period}
                     </span>
                   </div>
-                  <span className="mono" style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>
-                    {exp.period}
-                  </span>
+
+                  <p
+                    style={{
+                      margin: '0 0 12px',
+                      fontSize: '13.5px',
+                      color: 'var(--ink-muted)',
+                    }}
+                  >
+                    {item.context}
+                  </p>
+
+                  <div style={{ display: 'grid', gap: '8px' }}>
+                    {item.points.map((pt) => (
+                      <p
+                        key={pt.body}
+                        style={{
+                          margin: 0,
+                          fontSize: '15px',
+                          lineHeight: 1.56,
+                          color: 'var(--ink-secondary)',
+                        }}
+                      >
+                        {pt.lead && (
+                          <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
+                            {pt.lead}{' '}
+                          </strong>
+                        )}
+                        {pt.body}
+                      </p>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '40px', alignContent: 'start' }}>
+            <div>
+              <div
+                className="font-mono"
+                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '16px' }}
+              >
+                HONORS &amp; CREDENTIALS
+              </div>
+
+              <div>
+                {HONORS_LIST.map((honor) => (
+                  <div key={honor.label} className="honor-row">
+                    <span
+                      className="font-mono"
+                      style={{ fontSize: '11.5px', color: 'var(--ink-muted)' }}
+                    >
+                      {honor.label}
+                    </span>
+                    <span style={{ fontSize: '15px', color: 'var(--ink-primary)', fontWeight: 500 }}>
+                      {honor.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div
+                className="font-mono"
+                style={{ fontSize: '12px', color: 'var(--ink-muted)', marginBottom: '12px' }}
+              >
+                CAPABILITY INDEX
+              </div>
+
+              <div style={{ display: 'grid', gap: '12px' }}>
+                <div style={{ borderTop: '1px solid var(--rule-light)', paddingTop: '12px' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                    Product, UI &amp; AI
+                  </div>
+                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
+                    {CAPABILITIES[0].items} · {CAPABILITIES[2].items}
+                  </div>
                 </div>
 
-                <ul className="exp-bullets">
-                  {exp.points.map((pt) => (
-                    <li key={pt.lead}>
-                      <em style={{ fontStyle: 'normal', fontWeight: 500, color: 'var(--ink-1)' }}>
-                        {pt.lead}
-                      </em>{' '}
-                      {pt.text}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="ledger-col-right">
-          <div>
-            <div className="section-eyebrow" style={{ marginBottom: 12 }}>EDUCATION</div>
-            <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--ink-1)' }}>
-              CUSAT, Kochi
-            </div>
-            <div className="mono" style={{ marginTop: 4, fontSize: 12.5, color: 'var(--ink-2)' }}>
-              {PROFILE.education}
-            </div>
-          </div>
-
-          <div style={{ marginTop: 28 }}>
-            <div className="section-eyebrow" style={{ marginBottom: 8 }}>VERIFIED HONORS</div>
-            <ul style={{ borderTop: '1px solid var(--hairline)' }}>
-              {VERIFIED_HONORS.map((honor) => (
-                <li
-                  key={honor}
-                  style={{
-                    padding: '10px 0',
-                    borderBottom: '1px solid var(--hairline)',
-                    fontSize: 13.5,
-                    lineHeight: 1.45,
-                    color: 'var(--ink-1)',
-                  }}
-                >
-                  {honor}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div style={{ marginTop: 28 }}>
-            <div className="section-eyebrow" style={{ marginBottom: 8 }}>CORE STACK</div>
-            <dl style={{ borderTop: '1px solid var(--hairline)' }}>
-              {CORE_STACK_ROWS.map((row) => (
                 <div
-                  key={row.label}
                   style={{
-                    padding: '10px 0',
-                    borderBottom: '1px solid var(--hairline)',
-                    fontSize: 13,
-                    lineHeight: 1.5,
+                    borderTop: '1px solid var(--rule-light)',
+                    borderBottom: '1px solid var(--rule-light)',
+                    padding: '12px 0',
                   }}
                 >
-                  <dt className="mono" style={{ fontSize: 11, color: 'var(--ink-3)', textTransform: 'uppercase' }}>
-                    {row.label}
-                  </dt>
-                  <dd style={{ margin: '3px 0 0', color: 'var(--ink-1)', fontWeight: 500 }}>
-                    {row.items}
-                  </dd>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                    Backend, Data &amp; Systems
+                  </div>
+                  <div style={{ fontSize: '14.5px', color: 'var(--ink-secondary)' }}>
+                    {CAPABILITIES[1].items} · {CAPABILITIES[3].items}
+                  </div>
                 </div>
-              ))}
-            </dl>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -190,9 +190,9 @@ export const EXPERIENCE = [
     org: 'VaultofCodes',
     role: 'Web Development Intern',
     period: 'Jun 2025 – Jul 2025',
-    context: 'Node.js, Express.js & MongoDB',
+    context: 'Frontend Components & Web Interfaces',
     bullets: [
-      'Engineered schema-validated REST CRUD APIs, modular routing middleware, and centralized error handling.',
+      'Built responsive frontend components and web interfaces during a 2-month web development internship.',
     ],
   },
 ];
