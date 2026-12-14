@@ -2,14 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <title>Krishna Kanhaiya | Full-Stack Product Developer</title>
     <meta
       name="description"
       content="Full-Stack Product Developer shipping travel, SaaS, and AI apps end-to-end with React, Next.js, TypeScript, Node.js, and PostgreSQL. CUSAT CSE · Kochi."
     />
     <meta name="author" content="Krishna Kanhaiya" />
-    <meta name="theme-color" content="#0A1230" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEF2F7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A1230" />
 
     <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -44,13 +46,14 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
 
-    <!-- Prevent theme flash on load -->
+    <!-- Prevent theme flash & sync mobile status bar on load -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('kk-route-theme');
           var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }

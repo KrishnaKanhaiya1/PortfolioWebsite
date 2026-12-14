@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export default function RouteSpine({ containerRef }) {
+export default function RouteSpine({ containerRef, triggerKey }) {
   const lineRef = useRef(null);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function RouteSpine({ containerRef }) {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [containerRef]);
+  }, [containerRef, triggerKey]);
 
   return (
     <div className="journey-spine" aria-hidden="true">

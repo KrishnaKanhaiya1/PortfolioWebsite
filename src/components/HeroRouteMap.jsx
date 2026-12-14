@@ -2,16 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CHAPTERS } from '../data/portfolio';
 
-const ROUTE_PATH = 'M 42 186 C 110 186, 118 76, 178 76 C 238 76, 232 168, 304 168 C 376 168, 368 62, 442 62';
+const ROUTE_PATH = 'M 44 186 C 110 186, 118 76, 178 76 C 238 76, 232 168, 304 168 C 376 168, 368 62, 440 62';
 
 const STOP_COORDS = [
-  { x: 42, y: 186, labelX: 42, labelY: 214, anchor: 'start' },
+  { x: 44, y: 186, labelX: 44, labelY: 214, anchor: 'start' },
   { x: 178, y: 76, labelX: 178, labelY: 50, anchor: 'middle' },
   { x: 304, y: 168, labelX: 304, labelY: 196, anchor: 'middle' },
-  { x: 442, y: 62, labelX: 442, labelY: 36, anchor: 'end' },
+  { x: 440, y: 62, labelX: 440, labelY: 36, anchor: 'end' },
 ];
 
-export default function HeroRouteMap() {
+export default function HeroRouteMap({ onNavigateStop }) {
   const [activeIndex, setActiveIndex] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const pathRef = useRef(null);
@@ -29,7 +29,6 @@ export default function HeroRouteMap() {
     let start = null;
     const durationMs = 9500;
 
-    // Pre-sample 120 points ONCE so rAF animates only GPU transform with zero reflow
     if (!pointsCacheRef.current && pathRef.current) {
       const el = pathRef.current;
       const total = el.getTotalLength();
@@ -61,6 +60,14 @@ export default function HeroRouteMap() {
   const activeChapter = CHAPTERS[activeIndex];
   const baseUrl = import.meta.env.BASE_URL;
 
+  const goStop = (chapter) => {
+    if (onNavigateStop) {
+      onNavigateStop(chapter.id);
+    } else {
+      document.getElementById(chapter.id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div
       className="route-map-panel"
@@ -68,15 +75,15 @@ export default function HeroRouteMap() {
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="route-map-header">
-        <span className="route-map-title">Product Route Map · 4 Shipped Stops</span>
-        <span>Hover or focus a stop</span>
+        <span className="route-map-title">Product Route · 4 Shipped Stops</span>
+        <span>Select or tap a stop</span>
       </div>
 
       <svg
         className="route-svg"
         viewBox="0 0 484 232"
         role="group"
-        aria-label="Interactive route map of four shipped products"
+        aria-label="Interactive product route connecting four shipped builds"
       >
         <g stroke="var(--border)" strokeOpacity="0.55" strokeWidth="1">
           <line x1="0" y1="62" x2="484" y2="62" strokeDasharray="3 5" />
@@ -104,7 +111,7 @@ export default function HeroRouteMap() {
 
         <g
           ref={markerRef}
-          style={{ transform: `translate(${STOP_COORDS[activeIndex].x}px, ${STOP_COORDS[activeIndex].y}px)`, willChange: 'transform' }}
+          style={{ transform: `translate(${STOP_COORDS[activeIndex].x}px, ${STOP_COORDS[activeIndex].y}px)` }}
           aria-hidden="true"
         >
           <circle r="11" fill="var(--signal-orange)" fillOpacity="0.24" />
@@ -120,7 +127,7 @@ export default function HeroRouteMap() {
               className="stop-hit"
               tabIndex={0}
               role="button"
-              aria-label={`${chapter.stopNumber} ${chapter.shortTitle}: ${chapter.subtitle}`}
+              aria-label={`${chapter.stopNumber} ${chapter.shortTitle} — ${chapter.oneLiner}`}
               onMouseEnter={() => setActiveIndex(idx)}
               onFocus={() => {
                 setIsPaused(true);
@@ -129,17 +136,18 @@ export default function HeroRouteMap() {
               onBlur={() => setIsPaused(false)}
               onClick={() => {
                 setActiveIndex(idx);
-                document.getElementById(chapter.id)?.scrollIntoView({ behavior: 'smooth' });
               }}
+              onDoubleClick={() => goStop(chapter)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
                   setActiveIndex(idx);
-                  document.getElementById(chapter.id)?.scrollIntoView({ behavior: 'smooth' });
+                  goStop(chapter);
                 }
               }}
             >
-              <circle cx={coord.x} cy={coord.y} r="18" fill="transparent" />
+              {/* r=34 gives >= 44x44 CSS touch area even at 360px viewport */}
+              <circle cx={coord.x} cy={coord.y} r="34" fill="transparent" />
               <circle
                 cx={coord.x}
                 cy={coord.y}
@@ -161,6 +169,20 @@ export default function HeroRouteMap() {
         })}
       </svg>
 
+      {/* Tactile stop selector strip (>=44px tap targets on touch devices) */}
+      <div className="route-stop-pills" role="group" aria-label="Select route stop preview">
+        {CHAPTERS.map((ch, idx) => (
+          <button
+            key={ch.id}
+            type="button"
+            className={`route-stop-pill ${idx === activeIndex ? 'active' : ''}`}
+            onClick={() => setActiveIndex(idx)}
+          >
+            {ch.pillLabel}
+          </button>
+        ))}
+      </div>
+
       <div className="stop-preview-box" aria-live="polite">
         <div className="stop-preview-thumb">
           <img
@@ -176,13 +198,17 @@ export default function HeroRouteMap() {
             <span>{activeChapter.title}</span>
             <span className="stop-kind-tag">{activeChapter.kind}</span>
           </div>
-          <p className="stop-preview-sub">{activeChapter.subtitle}</p>
+          <p className="stop-preview-sub">{activeChapter.oneLiner}</p>
         </div>
 
-        <a href={`#${activeChapter.id}`} className="btn-inline">
-          Stop {activeChapter.stopNumber}
+        <button
+          type="button"
+          className="btn-inline route-jump-btn"
+          onClick={() => goStop(activeChapter)}
+        >
+          <span>Stop {activeChapter.stopNumber}</span>
           <ArrowRight size={15} />
-        </a>
+        </button>
       </div>
     </div>
   );

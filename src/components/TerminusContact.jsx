@@ -1,7 +1,9 @@
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Mail } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 export default function TerminusContact({ onCopyEmail, emailCopied }) {
+  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+
   return (
     <footer id="contact" className="terminus-section">
       <div className="container">
@@ -21,7 +23,7 @@ export default function TerminusContact({ onCopyEmail, emailCopied }) {
           </div>
 
           <div className="terminus-actions">
-            <div className="hero-primary-actions" style={{ marginBottom: 0 }}>
+            <div className="terminus-btn-group">
               <button type="button" onClick={onCopyEmail} className="btn btn-primary">
                 {emailCopied ? <Check size={15} /> : <Copy size={15} />}
                 <span>{emailCopied ? 'Email Copied' : PROFILE.email}</span>
@@ -30,6 +32,17 @@ export default function TerminusContact({ onCopyEmail, emailCopied }) {
               <a href={`mailto:${PROFILE.email}`} className="btn btn-secondary">
                 <Mail size={15} />
                 <span>Send email</span>
+                <ArrowUpRight size={14} />
+              </a>
+
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                <FileText size={15} />
+                <span>Resume</span>
                 <ArrowUpRight size={14} />
               </a>
             </div>
@@ -52,7 +65,9 @@ export default function TerminusContact({ onCopyEmail, emailCopied }) {
         </div>
 
         <div className="footer-legal">
-          <span>&copy; {new Date().getFullYear()} {PROFILE.name}</span>
+          <span>
+            &copy; {new Date().getFullYear()} {PROFILE.name}
+          </span>
           <span>Kochi, Kerala · Built with React &amp; Vite</span>
         </div>
       </div>

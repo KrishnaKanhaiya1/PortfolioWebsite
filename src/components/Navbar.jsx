@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sun, Moon, Menu, X } from 'lucide-react';
+import { Sun, Moon, Menu, X, FileText, Command } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 export function BrandMark() {
@@ -37,26 +37,48 @@ export function BrandMark() {
   );
 }
 
-export default function Navbar({ theme, onToggleTheme }) {
+export default function Navbar({ theme, onToggleTheme, onOpenPalette }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMenu = () => setMobileOpen(false);
+  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
   return (
     <header className="site-nav">
       <div className="container nav-inner">
         <a href="#top" className="brand-link">
           <BrandMark />
-          <span>{PROFILE.name}</span>
+          <span className="brand-name">{PROFILE.name}</span>
         </a>
 
         <nav className="nav-links" aria-label="Primary Navigation">
-          <a href="#arvo-frontdesk">The Route</a>
-          <a href="#arvo-proof">Interactive Proof</a>
+          <a href="#route-view">The Route</a>
           <a href="#experience">Experience</a>
+          <a href="#meta-design-study">Design Study</a>
           <a href="#contact">Contact</a>
         </nav>
 
         <div className="nav-controls">
+          <button
+            type="button"
+            className="cmd-trigger-btn"
+            onClick={onOpenPalette}
+            aria-label="Open command palette (Ctrl+K or Command+K)"
+            title="Jump or run action (⌘K)"
+          >
+            <Command size={14} aria-hidden="true" />
+            <span className="cmd-trigger-label">K</span>
+          </button>
+
+          <a
+            href={resumeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-resume-btn"
+          >
+            <FileText size={14} aria-hidden="true" />
+            <span>Resume</span>
+          </a>
+
           <button
             type="button"
             className="icon-btn"
@@ -71,7 +93,7 @@ export default function Navbar({ theme, onToggleTheme }) {
             type="button"
             className="icon-btn nav-mobile-toggle"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
@@ -81,17 +103,17 @@ export default function Navbar({ theme, onToggleTheme }) {
 
       {mobileOpen && (
         <nav className="mobile-menu" aria-label="Mobile Navigation">
-          <a href="#arvo-frontdesk" onClick={closeMenu}>
+          <a href="#route-view" onClick={closeMenu}>
             The Route (Projects)
-          </a>
-          <a href="#arvo-proof" onClick={closeMenu}>
-            Interactive Proof
           </a>
           <a href="#experience" onClick={closeMenu}>
             Experience &amp; Honors
           </a>
           <a href="#stack" onClick={closeMenu}>
-            Stack
+            Product Stack
+          </a>
+          <a href="#meta-design-study" onClick={closeMenu}>
+            Portfolio Design Study
           </a>
           <a href="#contact" onClick={closeMenu}>
             Contact

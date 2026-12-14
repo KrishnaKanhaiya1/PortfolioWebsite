@@ -3,7 +3,7 @@ import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LinkedInIcon } from './Icons';
 import HeroRouteMap from './HeroRouteMap';
 
-export default function Hero({ onCopyEmail, emailCopied }) {
+export default function Hero({ onCopyEmail, emailCopied, onNavigateStop }) {
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
   return (
@@ -22,7 +22,7 @@ export default function Hero({ onCopyEmail, emailCopied }) {
           <p className="hero-proof">{PROFILE.proofLine}</p>
 
           <div className="hero-primary-actions">
-            <a href="#arvo-frontdesk" className="btn btn-primary">
+            <a href="#route-view" className="btn btn-primary">
               See my work
               <ArrowDown size={16} />
             </a>
@@ -73,7 +73,7 @@ export default function Hero({ onCopyEmail, emailCopied }) {
           </div>
         </div>
 
-        <HeroRouteMap />
+        <HeroRouteMap onNavigateStop={onNavigateStop} />
       </div>
     </section>
   );

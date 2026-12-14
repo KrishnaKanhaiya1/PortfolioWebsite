@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { Play, RotateCcw } from 'lucide-react';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { Play, RotateCcw, StepForward } from 'lucide-react';
 
 const FIELD_LABELS = [
   'magic',
@@ -20,15 +20,26 @@ const FIELD_LABELS = [
   'xor',
 ];
 
+// Bytes 0–4 (Chunk 1 = 5 B), Bytes 5–10 (Chunk 2 = 6 B), Bytes 11–15 (Chunk 3 = 5 B)
+const CHUNKS = [
+  { id: 1, start: 0, end: 4, label: 'C1' },
+  { id: 2, start: 5, end: 10, label: 'C2' },
+  { id: 3, start: 11, end: 15, label: 'C3' },
+];
+
+function getChunkForByte(idx) {
+  return CHUNKS.find((c) => idx >= c.start && idx <= c.end) || CHUNKS[2];
+}
+
 function buildWireBytes(ecuId, rpm, speed, corruptBit) {
   const bytes = new Array(16).fill(0);
-  bytes[0] = 0xaa; // PROTOCOL_MAGIC
-  bytes[1] = 0x01; // MSG_TYPE_TELEMETRY
-  bytes[2] = 0x00; // htons(10)
+  bytes[0] = 0xaa;
+  bytes[1] = 0x01;
+  bytes[2] = 0x00;
   bytes[3] = 0x0a;
   bytes[4] = (ecuId >> 8) & 0xff;
   bytes[5] = ecuId & 0xff;
-  const ts = 48210; // sample ms since ECU boot
+  const ts = 48210;
   bytes[6] = (ts >>> 24) & 0xff;
   bytes[7] = (ts >>> 16) & 0xff;
   bytes[8] = (ts >>> 8) & 0xff;
@@ -44,103 +55,130 @@ function buildWireBytes(ecuId, rpm, speed, corruptBit) {
   bytes[15] = xor;
 
   if (corruptBit) {
-    bytes[11] ^= 0x01; // Flip LSB in transit without recomputing wire checksum
+    bytes[11] ^= 0x01;
   }
   return { bytes, expectedXor: xor };
 }
-
-const CHUNK_SIZES = [5, 4, 7]; // 5 + 4 + 7 = 16 bytes across 3 split TCP send() calls
 
 export default function EcuSimPacket() {
   const [rpm, setRpm] = useState(3250);
   const [speed, setSpeed] = useState(84);
   const [corruptBit, setCorruptBit] = useState(false);
   const [chunksReceived, setChunksReceived] = useState(0); // 0..3
+  const timersRef = useRef([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  };
+
+  useEffect(() => clearTimers, []);
 
   const { bytes, expectedXor } = useMemo(
     () => buildWireBytes(104, rpm, speed, corruptBit),
     [rpm, speed, corruptBit]
   );
 
-  const bytesArrived = CHUNK_SIZES.slice(0, chunksReceived).reduce((a, b) => a + b, 0);
+  const bytesArrived = chunksReceived === 0 ? 0 : CHUNKS[chunksReceived - 1].end + 1;
 
   let computedXor = 0;
   for (let i = 0; i < 15; i++) computedXor ^= bytes[i];
   const frameComplete = bytesArrived === 16;
   const checksumValid = frameComplete && bytes[0] === 0xaa && computedXor === bytes[15];
 
-  const streamNextChunk = () => {
+  const replaySplitStream = () => {
+    clearTimers();
+    const reduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduce) {
+      setChunksReceived(3);
+      return;
+    }
+
+    setChunksReceived(0);
+    timersRef.current.push(setTimeout(() => setChunksReceived(1), 60));
+    timersRef.current.push(setTimeout(() => setChunksReceived(2), 420));
+    timersRef.current.push(setTimeout(() => setChunksReceived(3), 780));
+  };
+
+  const stepOneChunk = () => {
+    clearTimers();
     setChunksReceived((prev) => (prev >= 3 ? 1 : prev + 1));
   };
 
   return (
     <div className="sim-shell">
       <div className="sim-shell-head">
-        <h4>16-Byte Split-TCP Reassembly &amp; XOR Checksum</h4>
-        <span className="sim-badge">Interactive simulation · mirrors protocol.h &amp; server.cpp</span>
+        <h3>Split-TCP Byte Stream Visualizer</h3>
+        <span className="sim-badge">mirrors protocol.h + server.cpp</span>
       </div>
 
       <p className="sim-desc">
-        Streams one 16-byte packed <code className="code-mono">TelemetryPacket</code> across three split TCP chunks into <code className="code-mono">read_exact()</code>, then verifies <code className="code-mono">compute_xor(&amp;pkt)</code>.
+        Streams 16 packed bytes sequentially across Chunk 1 (0–4), Chunk 2 (5–10), and Chunk 3
+        (11–15) into <code className="code-mono">read_exact()</code> before verifying XOR.
       </p>
 
       <div className="sim-agents-grid">
         <div className="sim-pane">
           <div className="sim-pane-head">
-            <span>Engine RPM</span>
+            <label htmlFor="ecu-rpm">Engine RPM</label>
             <span className="code-mono tabular-nums">{rpm}</span>
           </div>
           <input
+            id="ecu-rpm"
             type="range"
             min="800"
             max="7500"
             step="50"
             value={rpm}
             onChange={(e) => {
+              clearTimers();
               setRpm(Number(e.target.value));
               setChunksReceived(0);
             }}
             className="sim-slider"
-            aria-label="Engine RPM"
           />
         </div>
 
         <div className="sim-pane">
           <div className="sim-pane-head">
-            <span>Vehicle Speed</span>
+            <label htmlFor="ecu-speed">Vehicle Speed</label>
             <span className="code-mono tabular-nums">{speed} km/h</span>
           </div>
           <input
+            id="ecu-speed"
             type="range"
             min="0"
             max="220"
             step="2"
             value={speed}
             onChange={(e) => {
+              clearTimers();
               setSpeed(Number(e.target.value));
               setChunksReceived(0);
             }}
             className="sim-slider"
-            aria-label="Vehicle speed km/h"
           />
         </div>
       </div>
 
       <div className="sim-controls-row">
-        <button type="button" className="btn btn-primary btn-sm" onClick={streamNextChunk}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={replaySplitStream}>
           <Play size={14} />
-          {chunksReceived === 0
-            ? 'Send Chunk 1 (5 B)'
-            : chunksReceived === 1
-            ? 'Send Chunk 2 (4 B)'
-            : chunksReceived === 2
-            ? 'Send Chunk 3 (7 B)'
-            : 'Replay Split Stream'}
+          Replay Split Stream
+        </button>
+
+        <button type="button" className="btn btn-secondary btn-sm" onClick={stepOneChunk}>
+          <StepForward size={14} />
+          {chunksReceived >= 3 ? 'Step Chunks' : `Step Chunk ${chunksReceived + 1}/3`}
         </button>
 
         <button
           type="button"
           className={`sim-seg-btn ${corruptBit ? 'active' : ''}`}
+          aria-pressed={corruptBit}
           onClick={() => setCorruptBit((v) => !v)}
         >
           {corruptBit ? 'Bit-Flip Byte[11]: ON' : 'Corrupt Byte[11]'}
@@ -150,26 +188,39 @@ export default function EcuSimPacket() {
           type="button"
           className="btn btn-secondary btn-sm"
           onClick={() => {
+            clearTimers();
             setCorruptBit(false);
             setChunksReceived(0);
           }}
         >
           <RotateCcw size={14} />
-          Reset Buffer
+          Reset
         </button>
+      </div>
+
+      <div className="chunk-legend" aria-label="TCP chunk boundaries">
+        <span className={`chunk-pill c1 ${chunksReceived >= 1 ? 'active' : ''}`}>Chunk 1 · Bytes 0–4</span>
+        <span className={`chunk-pill c2 ${chunksReceived >= 2 ? 'active' : ''}`}>Chunk 2 · Bytes 5–10</span>
+        <span className={`chunk-pill c3 ${chunksReceived >= 3 ? 'active' : ''}`}>Chunk 3 · Bytes 11–15</span>
       </div>
 
       <div className="packet-grid code-mono" aria-label="16-byte binary wire frame">
         {bytes.map((b, idx) => {
+          const chunk = getChunkForByte(idx);
           const arrived = idx < bytesArrived;
           const isBad = frameComplete && corruptBit && (idx === 11 || idx === 15);
           return (
             <div
               key={idx}
-              className={`packet-byte ${arrived ? 'arrived' : ''} ${isBad ? 'corrupted' : ''}`}
+              className={`packet-byte ${arrived ? `arrived chunk-${chunk.id}` : ''} ${
+                isBad ? 'corrupted' : ''
+              }`}
             >
-              <span className="packet-byte-idx">{idx}</span>
-              <span className="packet-byte-hex">
+              <div className="packet-byte-top">
+                <span className="packet-byte-idx">{idx}</span>
+                {arrived && <span className={`packet-chunk-badge c${chunk.id}`}>{chunk.label}</span>}
+              </div>
+              <span className="packet-byte-hex tabular-nums">
                 {arrived ? `0x${b.toString(16).toUpperCase().padStart(2, '0')}` : '--'}
               </span>
               <span className="packet-byte-field">{FIELD_LABELS[idx]}</span>
@@ -195,7 +246,7 @@ export default function EcuSimPacket() {
                   .padStart(2, '0')} · frame dropped`}
           </div>
         ) : (
-          <div>waiting for remaining {16 - bytesArrived} bytes before decoding...</div>
+          <div>waiting for remaining {16 - bytesArrived} bytes before decoding…</div>
         )}
       </div>
     </div>

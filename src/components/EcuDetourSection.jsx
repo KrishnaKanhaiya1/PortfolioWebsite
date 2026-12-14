@@ -26,16 +26,28 @@ export default function EcuDetourSection() {
             className="btn btn-secondary btn-sm"
           >
             <GitHubIcon size={14} />
-            Source
+            Source Code
             <ArrowUpRight size={14} />
           </a>
         </div>
 
         <div className="chapter-grid-split">
           <div className="chapter-narrative">
-            <div className="story-block">
-              <h3>Why it sits on this route</h3>
-              <p>{ECU_SYSTEM.summary}</p>
+            <p className="chapter-oneliner">{ECU_SYSTEM.oneLiner}</p>
+
+            <div className="thinking-stack">
+              <div className="story-block">
+                <h3>User &amp; Constraint</h3>
+                <p>{ECU_SYSTEM.designThinking.userConstraint}</p>
+              </div>
+              <div className="story-block">
+                <h3>Rejected Option &amp; Trade-Off</h3>
+                <p>{ECU_SYSTEM.designThinking.rejectedTradeOff}</p>
+              </div>
+              <div className="story-block">
+                <h3>What I&apos;d Change Next</h3>
+                <p>{ECU_SYSTEM.designThinking.changeNext}</p>
+              </div>
             </div>
 
             <ul className="chapter-points">
@@ -55,8 +67,11 @@ export default function EcuDetourSection() {
 
           <Suspense
             fallback={
-              <div className="sim-shell" style={{ minHeight: 260, justifyContent: 'center', alignItems: 'center' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Loading packet simulation...</span>
+              <div
+                className="sim-shell"
+                style={{ minHeight: 280, justifyContent: 'center', alignItems: 'center' }}
+              >
+                <span style={{ color: 'var(--text-muted)' }}>Loading packet simulation…</span>
               </div>
             }
           >
