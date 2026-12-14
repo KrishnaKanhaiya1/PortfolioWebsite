@@ -8,6 +8,16 @@ const HONORS_LIST = [
   { label: 'National Scholars', text: 'NTSE & INSPIRE Scholar (Govt. of India) · PRMO Qualifier' },
 ];
 
+const OUTCOME_LEAD = {
+  'Edu-Learning Spaze': [
+    'End-to-end Study Plan SQL & UI:',
+    'Animated onboarding & SSR safety:',
+    'Hydration resilience:',
+  ],
+  Infosys: ['Rule-based payload routing:', 'Automated Python data pipelines:'],
+  VaultofCodes: ['Schema-validated REST CRUD APIs:'],
+};
+
 export default function ExperienceSection() {
   return (
     <section id="experience" className="exp-section">
@@ -18,7 +28,6 @@ export default function ExperienceSection() {
         </div>
 
         <div className="exp-split-grid">
-          {/* Left 7 Cols: Editorial Timeline */}
           <div>
             <div
               className="font-mono"
@@ -28,71 +37,78 @@ export default function ExperienceSection() {
             </div>
 
             <div>
-              {EXPERIENCE.map((item) => (
-                <article key={`${item.org}-${item.period}`} className="exp-entry">
-                  <div className="exp-entry-head">
-                    <div>
+              {EXPERIENCE.map((item) => {
+                const leads = OUTCOME_LEAD[item.org] || [];
+                return (
+                  <article key={`${item.org}-${item.period}`} className="exp-entry">
+                    <div className="exp-entry-head">
+                      <div>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-display)',
+                            fontSize: '18px',
+                            fontWeight: 600,
+                            letterSpacing: '-0.02em',
+                            color: 'var(--ink-primary)',
+                          }}
+                        >
+                          {item.org}
+                        </span>
+                        <span
+                          style={{
+                            marginLeft: '10px',
+                            fontSize: '15px',
+                            color: 'var(--ink-secondary)',
+                          }}
+                        >
+                          {item.role}
+                        </span>
+                      </div>
+
                       <span
-                        style={{
-                          fontFamily: 'var(--font-display)',
-                          fontSize: '18px',
-                          fontWeight: 600,
-                          letterSpacing: '-0.02em',
-                          color: 'var(--ink-primary)',
-                        }}
+                        className="font-mono"
+                        style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
                       >
-                        {item.org}
-                      </span>
-                      <span
-                        style={{
-                          marginLeft: '10px',
-                          fontSize: '15px',
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        {item.role}
+                        {item.period}
                       </span>
                     </div>
 
-                    <span
-                      className="font-mono"
-                      style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}
+                    <p
+                      style={{
+                        margin: '0 0 10px',
+                        fontSize: '13.5px',
+                        color: 'var(--ink-muted)',
+                      }}
                     >
-                      {item.period}
-                    </span>
-                  </div>
+                      {item.context}
+                    </p>
 
-                  <p
-                    style={{
-                      margin: '0 0 10px',
-                      fontSize: '13.5px',
-                      color: 'var(--ink-muted)',
-                    }}
-                  >
-                    {item.context}
-                  </p>
-
-                  <div style={{ display: 'grid', gap: '6px' }}>
-                    {item.bullets.slice(0, 2).map((line) => (
-                      <p
-                        key={line}
-                        style={{
-                          margin: 0,
-                          fontSize: '15px',
-                          lineHeight: 1.58,
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                </article>
-              ))}
+                    <div style={{ display: 'grid', gap: '6px' }}>
+                      {item.bullets.slice(0, 2).map((line, i) => (
+                        <p
+                          key={line}
+                          style={{
+                            margin: 0,
+                            fontSize: '15px',
+                            lineHeight: 1.56,
+                            color: 'var(--ink-secondary)',
+                          }}
+                        >
+                          {leads[i] && (
+                            <strong style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
+                              {leads[i]}{' '}
+                            </strong>
+                          )}
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
 
-          {/* Right 5 Cols: Honors + Compact 2-Line Capability Index */}
           <div style={{ display: 'grid', gap: '40px', alignContent: 'start' }}>
             <div>
               <div

@@ -23,6 +23,13 @@ export const PROJECTS = [
     stack: ['React 19', 'TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Vitest'],
     liveUrl: 'https://arvo-frontdesk.vercel.app/',
     githubUrl: 'https://github.com/KrishnaKanhaiya1/arvo-frontdesk',
+    lenses: ['product', 'systems'],
+    userFriction:
+      'Two support agents open the same billing ticket and risk sending conflicting customer replies.',
+    designDecision:
+      'Version-checked ticket locking paired with calm duplicate warnings and Mon–Fri IST SLA pauses.',
+    keyTradeOff:
+      'Chose optimistic versioning over database locks; rare stale tabs simply refresh before replying.',
     userConstraint:
       'Support teams sharing live queues need collision-free ticket claims, isolated staff notes, and deterministic Mon–Fri 09:30–18:30 IST SLAs across 21 holidays.',
     rejectedTradeOff:
@@ -46,6 +53,13 @@ if (updateRes.count !== 1) throw new AppError(409, 'VERSION_MISMATCH', 'Stale sn
     stack: ['Next.js 16', 'React 19', 'JavaScript', 'Tailwind CSS', 'Gemini API', 'Zod', 'Dexie'],
     liveUrl: 'https://smarttour-test.vercel.app/',
     githubUrl: 'https://github.com/KrishnaKanhaiya1/smartTour',
+    lenses: ['product'],
+    userFriction:
+      'Mountain routes drop cellular connectivity while unpredictable AI responses break mobile screens.',
+    designDecision:
+      'Six coordinated AI helpers behind strict schema validation and instant local IndexedDB caching.',
+    keyTradeOff:
+      'Accepted slightly slower initial trip generation for crash-proof offline rendering on the road.',
     userConstraint:
       'Travelers hit unstable mobile data on the road while raw LLM JSON often breaks rigid frontend layouts.',
     rejectedTradeOff:
@@ -69,6 +83,13 @@ if (updateRes.count !== 1) throw new AppError(409, 'VERSION_MISMATCH', 'Stale sn
     stack: ['Next.js 16', 'TypeScript', 'PostgreSQL', 'Prisma', 'Recharts', 'jsPDF', 'Vitest'],
     liveUrl: 'https://nippy-toyota-app.vercel.app/',
     githubUrl: 'https://github.com/KrishnaKanhaiya1/Smart-Incentive-Calculator',
+    lenses: ['product', 'systems'],
+    userFriction:
+      'Sales teams struggled to track retroactive payout jumps across changing monthly commission brackets.',
+    designDecision:
+      'Built dynamic commission slabs with sequential overlap checks and one-click PDF statements.',
+    keyTradeOff:
+      'Enforced strict admin bracket validation so dealership targets update safely without redeploys.',
     userConstraint:
       'Dealership teams needed transparent retroactive commission payouts (quantity × tier.incentivePerCar) without overlapping bracket rules or manual spreadsheet reconciliation.',
     rejectedTradeOff:
@@ -91,6 +112,13 @@ const totalIncentive = qty * (currentTier ? currentTier.incentivePerCar : 0);`,
     stack: ['Python', 'Streamlit', 'Folium', 'Plotly', 'Pandas', 'NumPy', 'Flask'],
     liveUrl: 'https://coastguard-by-krishna-kanhaiya.streamlit.app/',
     githubUrl: 'https://github.com/KrishnaKanhaiya1/CoastGuardAI',
+    lenses: ['product'],
+    userFriction:
+      'Coastal Kerala wards lacked local surge warnings combining mangrove damping with walking shelter ETAs.',
+    designDecision:
+      'Coupled tide, rainfall, and mangrove bioshield models with shortest-path Haversine shelter routing.',
+    keyTradeOff:
+      'Used Streamlit over modular Python engines to deliver a complete prototype during the hackathon.',
     userConstraint:
       'Coastal Kerala wards needed hyperlocal flood warnings built inside a hackathon timeline combining mangrove width, tide, rainfall, and evacuation walking times.',
     rejectedTradeOff:
@@ -114,6 +142,13 @@ return round(max(0.0, min(1.0, final_risk)), 2)`,
     stack: ['C++17', 'POSIX Sockets', 'Multithreading', 'Binary Protocol', 'ThreadSanitizer'],
     liveUrl: null,
     githubUrl: 'https://github.com/KrishnaKanhaiya1/ecu-tcp-telemetry',
+    lenses: ['systems'],
+    userFriction:
+      'Vehicle telemetry arrives in split TCP chunks that corrupt naive fixed-length socket reads.',
+    designDecision:
+      'Compact 16-byte binary framing with full stream reassembly, XOR verification, and 8-worker concurrency.',
+    keyTradeOff:
+      'Chose binary wire packing over readable JSON for minimal overhead and zero ThreadSanitizer races.',
     userConstraint:
       'Raw TCP telemetry splits unpredictably across recv() calls, demanding strict memory bounds and zero race conditions under concurrent clients.',
     rejectedTradeOff:

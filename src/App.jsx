@@ -7,10 +7,12 @@ import { Check } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import WorkShowcase from './components/WorkShowcase';
+import DesignPhilosophySection from './components/DesignPhilosophySection';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
 import CommandPalette from './components/CommandPalette';
+import EvaluatorBriefModal, { BRIEF_SUMMARY_TEXT } from './components/EvaluatorBriefModal';
 import { PROFILE } from './data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,7 +20,10 @@ gsap.registerPlugin(ScrollTrigger);
 export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
   const [emailCopied, setEmailCopied] = useState(false);
+  const [summaryCopied, setSummaryCopied] = useState(false);
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -31,10 +36,7 @@ export default function App() {
     });
 
     lenis.on('scroll', ScrollTrigger.update);
-
-    const tick = (time) => {
-      lenis.raf(time * 1000);
-    };
+    const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -58,42 +60,79 @@ export default function App() {
     };
   }, []);
 
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMsg('');
+      setEmailCopied(false);
+      setSummaryCopied(false);
+    }, 2500);
+  }, []);
+
   const handleCopyEmail = useCallback(() => {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(PROFILE.email).catch(() => {});
     }
     setEmailCopied(true);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setEmailCopied(false), 2400);
-  }, []);
+    setSummaryCopied(false);
+    showToast('Copied email to clipboard');
+  }, [showToast]);
+
+  const handleCopySummary = useCallback(() => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(BRIEF_SUMMARY_TEXT).catch(() => {});
+    }
+    setSummaryCopied(true);
+    setEmailCopied(false);
+    showToast('Copied 5-line candidate summary');
+  }, [showToast]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <Navbar onOpenPalette={() => setPaletteOpen(true)} />
+      <Navbar
+        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenBrief={() => setBriefOpen(true)}
+      />
 
       <main>
         <Hero onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
         <WorkShowcase onOpenCaseStudy={setSelectedProject} />
+        <DesignPhilosophySection />
         <ExperienceSection />
       </main>
 
-      <Footer onCopyEmail={handleCopyEmail} emailCopied={emailCopied} />
+      <Footer
+        onCopyEmail={handleCopyEmail}
+        emailCopied={emailCopied}
+        onOpenBrief={() => setBriefOpen(true)}
+      />
 
       <CaseStudyDrawer project={selectedProject} onClose={() => setSelectedProject(null)} />
+
+      <EvaluatorBriefModal
+        open={briefOpen}
+        onClose={() => setBriefOpen(false)}
+        onCopySummary={handleCopySummary}
+        summaryCopied={summaryCopied}
+        onCopyEmail={handleCopyEmail}
+      />
 
       {paletteOpen && (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
+          onOpenBrief={() => setBriefOpen(true)}
+          onCopySummary={handleCopySummary}
           onOpenCaseStudy={setSelectedProject}
         />
       )}
 
-      {emailCopied && (
+      {toastMsg && (
         <div className="toast-pill" role="status" aria-live="polite">
           <Check size={15} style={{ color: '#4ADE80' }} aria-hidden="true" />
-          <span>Copied email to clipboard</span>
+          <span>{toastMsg}</span>
         </div>
       )}
     </MotionConfig>

@@ -7,41 +7,42 @@ import { PROFILE } from '../data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CYCLE_MS = 4600;
+
 const SHOWCASE_BUILDS = [
   {
     id: 'arvo-frontdesk',
     tab: '01 Arvo',
     title: 'Arvo Frontdesk',
     outcome:
-      'Optimistic ticket locking and deterministic IST SLA timers keep live multi-agent queues collision-free.',
+      "Stops two support agents from overwriting each other's replies to the same customer.",
   },
   {
     id: 'smarttour',
     tab: '02 SmartTour',
     title: 'SmartTour',
-    outcome:
-      'Six coordinated Gemini sub-agents behind strict schema validation and instant Dexie offline caching.',
+    outcome: 'AI trip plans that stay instant and usable even when mountain networks drop.',
   },
   {
     id: 'smart-incentive-calculator',
     tab: '03 Incentive',
     title: 'Smart Incentive Calculator',
     outcome:
-      'Independent dealership product concept computing overlap-free retroactive commission brackets.',
+      'Turns complex dealership bonus slabs into a live earnings target reps actually understand.',
   },
   {
     id: 'coastguard-ai',
     tab: '04 CoastGuard',
     title: 'CoastGuard AI',
     outcome:
-      '1st Place hackathon flood-warning engine combining mangrove damping with Haversine evacuation routes.',
+      'Shows Kochi residents real-time flood risk and the fastest dry walking route to shelter.',
   },
   {
     id: 'ecu-server',
     tab: '05 ECU',
     title: 'ECU Telemetry TCP Server',
     outcome:
-      'POSIX C++17 binary packet server reassembling fragmented TCP telemetry streams across eight worker threads.',
+      'Reassembles fragmented vehicle sensor streams in C++ without dropping a single byte.',
   },
 ];
 
@@ -73,7 +74,7 @@ export default function Hero({ onCopyEmail, emailCopied }) {
             stageRef.current,
             { scale: 1 },
             {
-              scale: 1.028,
+              scale: 1.024,
               ease: 'none',
               scrollTrigger: {
                 trigger: stageRef.current,
@@ -110,7 +111,7 @@ export default function Hero({ onCopyEmail, emailCopied }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % SHOWCASE_BUILDS.length);
-    }, 4500);
+    }, CYCLE_MS);
     return () => clearInterval(timer);
   }, [paused]);
 
@@ -128,18 +129,18 @@ export default function Hero({ onCopyEmail, emailCopied }) {
           <div className="hero-col-left">
             <h1 className="hero-h1">
               <span className="hero-line-mask">
-                <span className="hero-line-inner">Building fast, tactile</span>
+                <span className="hero-line-inner">I design and engineer</span>
               </span>
               <span className="hero-line-mask">
-                <span className="hero-line-inner">software with systems rigor.</span>
+                <span className="hero-line-inner">high-utility software.</span>
               </span>
             </h1>
           </div>
 
           <div className="hero-col-right">
             <p className="hero-lead">
-              Full-stack product engineer crafting resilient web apps, offline-first AI tools, and
-              low-latency C++ systems.
+              Full-stack product engineer turning messy workflows into fast, obvious interfaces—backed
+              by resilient backend and C++ systems.
             </p>
 
             <div className="hero-btn-row">
@@ -158,11 +159,7 @@ export default function Hero({ onCopyEmail, emailCopied }) {
                 <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
               </a>
 
-              <button
-                type="button"
-                onClick={onCopyEmail}
-                className="btn-hairline pressable"
-              >
+              <button type="button" onClick={onCopyEmail} className="btn-hairline pressable">
                 {emailCopied ? (
                   <>
                     <Check size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
@@ -239,11 +236,22 @@ export default function Hero({ onCopyEmail, emailCopied }) {
                       className={`dock-tab-btn pressable ${isActive ? 'active' : ''}`}
                     >
                       {isActive && (
-                        <Motion.span
-                          layoutId="hero-dock-pill"
-                          className="dock-tab-pill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                        />
+                        <>
+                          <Motion.span
+                            layoutId="hero-dock-pill"
+                            className="dock-tab-pill"
+                            transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                          />
+                          {!paused && (
+                            <Motion.span
+                              key={`prog-${activeIdx}`}
+                              className="dock-tab-progress"
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
+                            />
+                          )}
+                        </>
                       )}
                       {item.tab}
                     </button>

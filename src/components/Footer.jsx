@@ -1,9 +1,18 @@
-import { ArrowUpRight, Check, Copy, FileText } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowUpRight, Check, Copy, FileText, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { ShaderBackdrop } from './ShaderCanvas';
 
-export default function Footer({ onCopyEmail, emailCopied }) {
+export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
+  const videoRef = useRef(null);
   const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
+  const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
+  const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.playbackRate = 0.65;
+  }, []);
 
   const links = [
     { label: 'GitHub', href: PROFILE.github },
@@ -14,15 +23,34 @@ export default function Footer({ onCopyEmail, emailCopied }) {
 
   return (
     <footer id="contact" className="cinema-footer">
-      <ShaderBackdrop variant="obsidian-silk" opacity={0.55} />
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        poster={posterSrc}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: 0.28,
+          pointerEvents: 'none',
+        }}
+      />
+
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          background:
-            'linear-gradient(180deg, rgba(9, 10, 14, 0.45) 0%, rgba(9, 10, 14, 0.78) 100%)',
+          background: 'radial-gradient(circle at 50% 0%, rgba(11, 12, 16, 0.35), #090A0E 85%)',
         }}
       />
 
@@ -35,7 +63,7 @@ export default function Footer({ onCopyEmail, emailCopied }) {
             maxWidth: '46ch',
             fontSize: '16.5px',
             lineHeight: 1.6,
-            color: 'rgba(255, 255, 255, 0.74)',
+            color: 'rgba(255, 255, 255, 0.78)',
           }}
         >
           Open to freelance product sprints, full-stack internships, and engineering conversations in
@@ -47,7 +75,7 @@ export default function Footer({ onCopyEmail, emailCopied }) {
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            gap: '12px 18px',
+            gap: '12px 14px',
           }}
         >
           <button
@@ -80,6 +108,11 @@ export default function Footer({ onCopyEmail, emailCopied }) {
                 <span>{PROFILE.email}</span>
               </>
             )}
+          </button>
+
+          <button type="button" onClick={onOpenBrief} className="footer-ghost-btn pressable">
+            <Sparkles size={14} aria-hidden="true" />
+            <span>Evaluator Brief</span>
           </button>
 
           <a
@@ -116,7 +149,7 @@ export default function Footer({ onCopyEmail, emailCopied }) {
                   minHeight: '38px',
                   fontSize: '14px',
                   fontWeight: 500,
-                  color: 'rgba(255, 255, 255, 0.78)',
+                  color: 'rgba(255, 255, 255, 0.8)',
                 }}
               >
                 <span>{item.label}</span>
@@ -135,9 +168,9 @@ export default function Footer({ onCopyEmail, emailCopied }) {
             gap: '12px 24px',
             marginTop: '64px',
             paddingTop: '24px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.14)',
             fontSize: '13.5px',
-            color: 'rgba(255, 255, 255, 0.56)',
+            color: 'rgba(255, 255, 255, 0.6)',
           }}
         >
           <span>{PROFILE.name} · B.Tech CSE, CUSAT Kochi</span>

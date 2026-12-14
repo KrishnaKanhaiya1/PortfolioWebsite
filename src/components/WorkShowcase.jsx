@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { motion as Motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
-import { EcuOscilloscope, ShaderBackdrop } from './ShaderCanvas';
+import { prewarmUrl } from '../utils/prewarm';
+import EcuOscilloscope from './EcuOscilloscope';
 import {
   ArvoStageArtifact,
   CoastGuardStageArtifact,
@@ -10,160 +12,178 @@ import {
   SmartTourStageArtifact,
 } from './StageArtifacts';
 
-function StageCaption({ project, onOpenCaseStudy }) {
-  return (
-    <div className="stage-caption-row">
-      <div className="stage-caption-left">
-        <span className="stage-index">
-          {project.index} · {project.category}
-        </span>
-        <h3 className="stage-title">{project.name}</h3>
-        <p className="stage-outcome">{project.tagline}</p>
-      </div>
+const ROLE_LENSES = [
+  { id: 'all', label: 'All (5)' },
+  { id: 'product', label: 'Product & UI' },
+  { id: 'systems', label: 'Systems & Backend' },
+];
 
-      <div className="stage-caption-actions">
-        {project.liveUrl && (
+function StageDesignMeta({ project, onOpenCaseStudy }) {
+  return (
+    <div className="stage-meta-block">
+      <div className="stage-caption-row">
+        <div style={{ minWidth: 0 }}>
+          <span className="stage-index">
+            {project.index} · {project.category}
+          </span>
+          <h3 className="stage-title">{project.name}</h3>
+        </div>
+
+        <div className="stage-caption-actions">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onMouseEnter={() => prewarmUrl(project.liveUrl)}
+              onFocus={() => prewarmUrl(project.liveUrl)}
+              className="caption-link pressable"
+            >
+              <span>Live App</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
           <a
-            href={project.liveUrl}
+            href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="caption-link pressable"
           >
-            <span>Live App</span>
+            <span>Source</span>
             <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-        )}
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="caption-link pressable"
-        >
-          <span>Source</span>
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
-        <button
-          type="button"
-          onClick={() => onOpenCaseStudy(project)}
-          className="caption-case-pill pressable"
-        >
-          <span>Case Study</span>
-          <ArrowRight size={13.5} aria-hidden="true" />
-        </button>
+          <button
+            type="button"
+            onClick={() => onOpenCaseStudy(project)}
+            className="caption-case-pill pressable"
+          >
+            <span>Deep Dive</span>
+            <ArrowRight size={13.5} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Scannable 3-Column Design Thinking Breakdown */}
+      <div className="dt-columns">
+        <div className="dt-col">
+          <div className="dt-label">USER FRICTION</div>
+          <p className="dt-text">{project.userFriction}</p>
+        </div>
+        <div className="dt-col">
+          <div className="dt-label">DESIGN DECISION</div>
+          <p className="dt-text">{project.designDecision}</p>
+        </div>
+        <div className="dt-col">
+          <div className="dt-label">KEY TRADE-OFF</div>
+          <p className="dt-text">{project.keyTradeOff}</p>
+        </div>
       </div>
     </div>
   );
 }
 
 export default function WorkShowcase({ onOpenCaseStudy }) {
-  const [cursor, setCursor] = useState({ visible: false, x: 0, y: 0 });
+  const [lens, setLens] = useState('all');
+
+  const isVisible = (proj) => lens === 'all' || proj.lenses.includes(lens);
   const [arvo, smarttour, incentive, coastguard, ecu] = PROJECTS;
 
-  const handleStageMove = (e) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    const isInteractive = e.target.closest('button, a, input, [role="group"], .floating-glass-artifact');
-    setCursor({
-      visible: !isInteractive,
-      x: e.clientX,
-      y: e.clientY,
-    });
-  };
-
-  const hideCursor = () => setCursor((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+  const pairVisibleCount = [incentive, coastguard].filter(isVisible).length;
 
   return (
     <section id="work" className="work-section">
       <div className="container">
         <div className="section-header-row">
-          <h2 className="section-h2">Selected Work</h2>
-          <p className="section-subtitle">
-            Interactive engineering stages built around real source-code logic. Open any case study
-            to inspect architectural trade-offs.
-          </p>
+          <div>
+            <h2 className="section-h2">Selected Work</h2>
+            <p className="section-subtitle" style={{ marginTop: '10px' }}>
+              Each stage lets you test real mechanics firsthand before reading the engineering notes.
+            </p>
+          </div>
+
+          <div className="lens-filter-group" role="tablist" aria-label="Filter projects by role focus">
+            {ROLE_LENSES.map((item) => {
+              const active = lens === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setLens(item.id)}
+                  className={`lens-filter-btn pressable ${active ? 'active' : ''}`}
+                >
+                  {active && (
+                    <Motion.span
+                      layoutId="role-lens-pill"
+                      className="lens-filter-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    />
+                  )}
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="stages-stack">
-          {/* 01. Arvo Frontdesk — Full-Width 12-Col Cinema Stage */}
-          <article id={arvo.id}>
-            <div
-              className="project-stage-box"
-              onMouseMove={handleStageMove}
-              onMouseLeave={hideCursor}
-            >
-              <ShaderBackdrop variant="arvo-silk" />
-              <div className="stage-scrim" aria-hidden="true" />
-              <ArvoStageArtifact />
-            </div>
-            <StageCaption project={arvo} onOpenCaseStudy={onOpenCaseStudy} />
-          </article>
-
-          {/* 02. SmartTour — Full-Width 12-Col Cinema Stage */}
-          <article id={smarttour.id}>
-            <div
-              className="project-stage-box"
-              onMouseMove={handleStageMove}
-              onMouseLeave={hideCursor}
-            >
-              <ShaderBackdrop variant="munnar-mist" />
-              <div className="stage-scrim" aria-hidden="true" />
-              <SmartTourStageArtifact />
-            </div>
-            <StageCaption project={smarttour} onOpenCaseStudy={onOpenCaseStudy} />
-          </article>
-
-          {/* 03 & 04. Editorial 2-Column Pair */}
-          <div className="stages-pair">
-            <article id={incentive.id}>
-              <div
-                className="project-stage-box"
-                onMouseMove={handleStageMove}
-                onMouseLeave={hideCursor}
-              >
-                <div className="incentive-mesh-backdrop" aria-hidden="true" />
-                <div className="stage-scrim" aria-hidden="true" />
-                <IncentiveStageArtifact />
+          {/* 01. Arvo Frontdesk — Bright Daylight Studio */}
+          {isVisible(arvo) && (
+            <article id={arvo.id}>
+              <div className="project-stage-box stage-arvo-daylight">
+                <ArvoStageArtifact />
               </div>
-              <StageCaption project={incentive} onOpenCaseStudy={onOpenCaseStudy} />
+              <StageDesignMeta project={arvo} onOpenCaseStudy={onOpenCaseStudy} />
             </article>
+          )}
 
-            <article id={coastguard.id}>
-              <div
-                className="project-stage-box"
-                onMouseMove={handleStageMove}
-                onMouseLeave={hideCursor}
-              >
-                <ShaderBackdrop variant="ocean-swell" />
-                <div className="stage-scrim" aria-hidden="true" />
-                <CoastGuardStageArtifact />
+          {/* 02. SmartTour — Sunlit Kerala Topographic Map Studio */}
+          {isVisible(smarttour) && (
+            <article id={smarttour.id}>
+              <div className="project-stage-box stage-smarttour-daylight">
+                <div className="smarttour-sunlight-wash" aria-hidden="true" />
+                <SmartTourStageArtifact />
               </div>
-              <StageCaption project={coastguard} onOpenCaseStudy={onOpenCaseStudy} />
+              <StageDesignMeta project={smarttour} onOpenCaseStudy={onOpenCaseStudy} />
             </article>
-          </div>
+          )}
 
-          {/* 05. ECU Telemetry TCP Server — Full-Width Live Canvas Oscilloscope */}
-          <article id={ecu.id}>
-            <div
-              className="project-stage-box project-stage-ecu"
-              onMouseMove={handleStageMove}
-              onMouseLeave={hideCursor}
-            >
-              <EcuOscilloscope />
-              <EcuStageArtifact />
+          {/* 03 & 04. Deliberate Daylight-vs-Dark Pair */}
+          {pairVisibleCount > 0 && (
+            <div className={pairVisibleCount === 2 ? 'stages-pair' : 'stages-single-wrap'}>
+              {isVisible(incentive) && (
+                <article id={incentive.id}>
+                  <div className="project-stage-box stage-incentive-daylight">
+                    <IncentiveStageArtifact />
+                  </div>
+                  <StageDesignMeta project={incentive} onOpenCaseStudy={onOpenCaseStudy} />
+                </article>
+              )}
+
+              {isVisible(coastguard) && (
+                <article id={coastguard.id}>
+                  <div className="project-stage-box stage-coastguard-radar">
+                    <CoastGuardStageArtifact />
+                  </div>
+                  <StageDesignMeta project={coastguard} onOpenCaseStudy={onOpenCaseStudy} />
+                </article>
+              )}
             </div>
-            <StageCaption project={ecu} onOpenCaseStudy={onOpenCaseStudy} />
-          </article>
+          )}
+
+          {/* 05. ECU Telemetry TCP Server — Precision Carbon Oscilloscope */}
+          {isVisible(ecu) && (
+            <article id={ecu.id}>
+              <div className="project-stage-box project-stage-ecu">
+                <EcuOscilloscope />
+                <EcuStageArtifact />
+              </div>
+              <StageDesignMeta project={ecu} onOpenCaseStudy={onOpenCaseStudy} />
+            </article>
+          )}
         </div>
       </div>
-
-      {cursor.visible && (
-        <div
-          className="explore-cursor-pill"
-          style={{ transform: `translate3d(${cursor.x + 14}px, ${cursor.y + 14}px, 0)` }}
-          aria-hidden="true"
-        >
-          Explore
-        </div>
-      )}
     </section>
   );
 }

@@ -1,75 +1,143 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence, useInView } from 'motion/react';
-import { CheckCircle2, Clock, CloudOff, Play, RotateCcw, Shield, Wifi } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  Info,
+  MapPin,
+  Minus,
+  Plane,
+  Play,
+  Plus,
+  RotateCcw,
+  Shield,
+  Wifi,
+} from 'lucide-react';
 
-/* 01. Arvo Frontdesk — Support Ticket Collision & IST Business Clock Window */
+/* ============================================================================
+   01. ARVO FRONTDESK — Bright Daylight Linear Support Workspace
+============================================================================ */
 export function ArvoStageArtifact() {
   const [raceState, setRaceState] = useState('idle'); // 'idle' | 'claiming' | 'settled'
   const [slaMode, setSlaMode] = useState('active'); // 'active' | 'paused'
   const timersRef = useRef([]);
 
-  useEffect(() => {
-    return () => timersRef.current.forEach(clearTimeout);
-  }, []);
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
-  const triggerRace = () => {
+  const triggerClaim = () => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
     if (raceState === 'settled') {
       setRaceState('idle');
       return;
     }
-
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setRaceState('settled');
       return;
     }
-
     setRaceState('claiming');
-    timersRef.current.push(setTimeout(() => setRaceState('settled'), 280));
+    timersRef.current.push(setTimeout(() => setRaceState('settled'), 260));
   };
 
+  const queueItems = [
+    { id: '#402', title: 'Enterprise Billing', tag: 'Urgent', active: true },
+    { id: '#401', title: 'API Webhook Retry', tag: 'Open', active: false },
+    { id: '#399', title: 'Invoice Export', tag: 'Pending', active: false },
+  ];
+
   return (
-    <div className="floating-glass-artifact" style={{ maxWidth: '660px' }}>
-      {/* Window Header */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '10px',
-          paddingBottom: '16px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-          marginBottom: '16px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '14px', fontWeight: 600, color: '#FFFFFF' }}>
-            Ticket #402 · Enterprise Billing
+    <div className="arvo-workspace-shell" style={{ maxWidth: '940px', width: '100%' }}>
+      {/* Left Queue Sidebar (>= 680px) */}
+      <aside className="arvo-sidebar" aria-label="Ticket inbox">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '12px',
+          }}
+        >
+          <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#0D0E12' }}>Inbox</span>
+          <span
+            className="font-mono"
+            style={{
+              fontSize: '11px',
+              padding: '2px 7px',
+              borderRadius: '999px',
+              background: '#ECEEF2',
+              color: '#525660',
+            }}
+          >
+            3
           </span>
         </div>
 
-        <span
-          className="font-mono"
+        <div style={{ display: 'grid', gap: '5px' }}>
+          {queueItems.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                padding: '9px 10px',
+                borderRadius: '10px',
+                background: item.active ? '#EFF4FF' : 'transparent',
+                border: `1px solid ${item.active ? '#BFDBFE' : 'transparent'}`,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginBottom: '2px',
+                }}
+              >
+                <span
+                  className="font-mono"
+                  style={{
+                    fontSize: '11px',
+                    color: item.active ? '#2563EB' : '#7C808B',
+                    fontWeight: 500,
+                  }}
+                >
+                  {item.id}
+                </span>
+                <span style={{ fontSize: '10.5px', color: '#7C808B' }}>{item.tag}</span>
+              </div>
+              <div
+                style={{
+                  fontSize: '12.5px',
+                  fontWeight: item.active ? 600 : 500,
+                  color: '#0D0E12',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {item.title}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div
           style={{
-            fontSize: '11.5px',
-            padding: '4px 10px',
-            borderRadius: '999px',
-            background:
-              raceState === 'idle' ? 'rgba(96, 165, 250, 0.16)' : 'rgba(52, 211, 153, 0.16)',
-            color: raceState === 'idle' ? '#93C5FD' : '#6EE7B7',
-            border: `1px solid ${
-              raceState === 'idle' ? 'rgba(96, 165, 250, 0.28)' : 'rgba(52, 211, 153, 0.3)'
-            }`,
+            marginTop: 'auto',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(13, 14, 18, 0.08)',
           }}
         >
-          {raceState === 'idle' ? 'v1 · Open' : 'v2 · Claimed'}
-        </span>
-      </div>
+          <div className="font-mono" style={{ fontSize: '10.5px', color: '#7C808B' }}>
+            SLA SCHEDULE
+          </div>
+          <div style={{ fontSize: '12px', fontWeight: 500, color: '#0D0E12', marginTop: '2px' }}>
+            Mon–Fri 09:30–18:30 IST
+          </div>
+        </div>
+      </aside>
 
-      {/* Agent Collision Rows */}
-      <div style={{ display: 'grid', gap: '10px', marginBottom: '18px' }} aria-live="polite">
+      {/* Main Ticket Canvas */}
+      <div className="arvo-main">
+        {/* Top Bar: Ticket Title + Version + IST Clock Switch */}
         <div
           style={{
             display: 'flex',
@@ -77,171 +145,470 @@ export function ArvoStageArtifact() {
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '10px',
-            padding: '12px 14px',
-            borderRadius: '14px',
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: `1px solid ${
-              raceState !== 'idle' ? 'rgba(52, 211, 153, 0.35)' : 'rgba(255, 255, 255, 0.09)'
-            }`,
-            transition: 'border-color 180ms var(--ease-out)',
+            paddingBottom: '14px',
+            borderBottom: '1px solid rgba(13, 14, 18, 0.08)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '15px', fontWeight: 600, color: '#0D0E12' }}>
+              #402 · Enterprise Billing
+            </span>
             <span
+              className="font-mono"
               style={{
-                width: '32px',
-                height: '32px',
+                fontSize: '11px',
+                padding: '3px 9px',
                 borderRadius: '999px',
-                display: 'grid',
-                placeItems: 'center',
-                background: 'rgba(16, 185, 129, 0.2)',
-                border: '1px solid rgba(52, 211, 153, 0.4)',
-                color: '#6EE7B7',
-                fontSize: '11.5px',
-                fontWeight: 600,
+                background: raceState === 'idle' ? '#EFF6FF' : '#ECFDF5',
+                color: raceState === 'idle' ? '#1D4ED8' : '#047857',
+                border: `1px solid ${raceState === 'idle' ? '#BFDBFE' : '#A7F3D0'}`,
+                fontWeight: 500,
               }}
             >
-              MN
+              {raceState === 'idle' ? 'v1 · Open' : 'v2 · Owned by Meera'}
             </span>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 500, color: '#FFFFFF' }}>
-                Meera Nair
-              </div>
-              <div style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.6)' }}>
-                Billing Queue · t=0ms
-              </div>
-            </div>
           </div>
 
-          <span
-            className="font-mono"
-            style={{
-              fontSize: '12px',
-              padding: '4px 10px',
-              borderRadius: '999px',
-              background:
-                raceState !== 'idle' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.08)',
-              color: raceState !== 'idle' ? '#6EE7B7' : 'rgba(255, 255, 255, 0.72)',
-            }}
-          >
-            {raceState === 'idle' ? 'Ready' : 'Claimed · 200 OK'}
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            padding: '12px 14px',
-            borderRadius: '14px',
-            background: 'rgba(255, 255, 255, 0.05)',
-            border: `1px solid ${
-              raceState === 'settled' ? 'rgba(245, 158, 11, 0.35)' : 'rgba(255, 255, 255, 0.09)'
-            }`,
-            transition: 'border-color 180ms var(--ease-out)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             <span
+              className="font-mono"
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '999px',
-                display: 'grid',
-                placeItems: 'center',
-                background: 'rgba(245, 158, 11, 0.2)',
-                border: '1px solid rgba(251, 191, 36, 0.4)',
-                color: '#FCD34D',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
                 fontSize: '11.5px',
-                fontWeight: 600,
+                color: slaMode === 'active' ? '#047857' : '#B45309',
               }}
             >
-              RS
-            </span>
-            <div>
-              <div style={{ fontSize: '14px', fontWeight: 500, color: '#FFFFFF' }}>
-                Rahul Sharma
-              </div>
-              <div style={{ fontSize: '12px', color: 'rgba(255, 255, 255, 0.6)' }}>
-                Support Queue · t=+40ms
-              </div>
-            </div>
-          </div>
-
-          <span
-            className="font-mono"
-            style={{
-              fontSize: '12px',
-              padding: '4px 10px',
-              borderRadius: '999px',
-              background:
-                raceState === 'settled' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255, 255, 255, 0.08)',
-              color: raceState === 'settled' ? '#FCD34D' : 'rgba(255, 255, 255, 0.72)',
-            }}
-          >
-            {raceState === 'settled' ? 'Blocked · 409 Conflict' : 'Ready'}
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Controls: Race Simulation + IST Clock Toggle */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          paddingTop: '14px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-        }}
-      >
-        <button type="button" onClick={triggerRace} className="glass-pill-btn pressable">
-          {raceState === 'settled' ? (
-            <>
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>Reset Lock</span>
-            </>
-          ) : (
-            <>
-              <Play size={12} aria-hidden="true" />
-              <span>Simulate Race Condition</span>
-            </>
-          )}
-        </button>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'rgba(255,255,255,0.75)' }}>
-            <Clock
-              size={13}
-              style={{ color: slaMode === 'active' ? '#6EE7B7' : '#FCD34D' }}
-              aria-hidden="true"
-            />
-            <span className="font-mono">
+              <Clock size={12.5} aria-hidden="true" />
               {slaMode === 'active' ? '02h 00m left' : 'Paused to Mon 09:30'}
             </span>
+
+            <div className="light-seg" role="group" aria-label="IST SLA clock toggle">
+              {[
+                { id: 'active', label: 'Fri 16:30 Active' },
+                { id: 'paused', label: 'Fri 18:30 Paused' },
+              ].map((opt) => {
+                const active = slaMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSlaMode(opt.id)}
+                    className={`light-seg-btn pressable ${active ? 'active' : ''}`}
+                  >
+                    {active && (
+                      <Motion.span
+                        layoutId="arvo-light-sla"
+                        className="light-seg-pill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      />
+                    )}
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Realistic Customer Message Bubble */}
+        <div
+          style={{
+            padding: '12px 14px',
+            borderRadius: '12px',
+            background: '#F8F9FB',
+            border: '1px solid rgba(13, 14, 18, 0.08)',
+          }}
+        >
+          <div style={{ fontSize: '11.5px', fontWeight: 600, color: '#525660', marginBottom: '3px' }}>
+            Customer · Enterprise Account
+          </div>
+          <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.5, color: '#0D0E12' }}>
+            &ldquo;Double charge appeared on our Q4 renewal invoice—need refund confirmation before
+            5 PM.&rdquo;
+          </p>
+        </div>
+
+        {/* Simultaneous Agents & Optimistic Outcome */}
+        <div style={{ display: 'grid', gap: '8px' }} aria-live="polite">
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              padding: '10px 12px',
+              borderRadius: '12px',
+              background: raceState !== 'idle' ? '#ECFDF5' : '#FFFFFF',
+              border: `1px solid ${raceState !== 'idle' ? '#A7F3D0' : 'rgba(13, 14, 18, 0.1)'}`,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '999px',
+                  display: 'grid',
+                  placeItems: 'center',
+                  background: '#D1FAE5',
+                  color: '#065F46',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                }}
+              >
+                MK
+              </span>
+              <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#0D0E12' }}>
+                Meera Nair <span style={{ color: '#7C808B', fontSize: '12px' }}>· t=0ms</span>
+              </span>
+            </div>
+
+            <span
+              className="font-mono"
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 500,
+                color: raceState !== 'idle' ? '#047857' : '#525660',
+              }}
+            >
+              {raceState === 'idle' ? 'Ready to claim' : 'v1 -> v2 Locked'}
+            </span>
           </div>
 
-          <div className="glass-seg" role="group" aria-label="IST SLA business clock">
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              padding: '10px 12px',
+              borderRadius: '12px',
+              background: raceState === 'settled' ? '#FFFBEB' : '#FFFFFF',
+              border: `1px solid ${
+                raceState === 'settled' ? '#FDE68A' : 'rgba(13, 14, 18, 0.1)'
+              }`,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span
+                style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '999px',
+                  display: 'grid',
+                  placeItems: 'center',
+                  background: '#FEF3C7',
+                  color: '#92400E',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                }}
+              >
+                RS
+              </span>
+              <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#0D0E12' }}>
+                Rahul Sharma <span style={{ color: '#7C808B', fontSize: '12px' }}>· t=+40ms</span>
+              </span>
+            </div>
+
+            <span
+              className="font-mono"
+              style={{
+                fontSize: '11px',
+                padding: '2px 8px',
+                borderRadius: '999px',
+                background: raceState === 'settled' ? '#FEF3C7' : '#F3F4F6',
+                color: raceState === 'settled' ? '#92400E' : '#525660',
+                fontWeight: 500,
+              }}
+            >
+              {raceState === 'settled' ? 'HTTP 409 · CAS Protected' : 'Ready to claim'}
+            </span>
+          </div>
+
+          {raceState === 'settled' && (
+            <Motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                background: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                fontSize: '12.5px',
+                color: '#78350F',
+              }}
+            >
+              <Info size={14} style={{ flexShrink: 0, color: '#B45309' }} aria-hidden="true" />
+              <span>
+                Meera claimed this 40ms ago — view her reply draft instead of sending a duplicate.
+              </span>
+            </Motion.div>
+          )}
+        </div>
+
+        {/* Action Footer Inside Workspace */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            paddingTop: '6px',
+          }}
+        >
+          <button type="button" onClick={triggerClaim} className="btn-obsidian pressable" style={{ minHeight: '40px' }}>
+            {raceState === 'settled' ? (
+              <>
+                <RotateCcw size={13.5} aria-hidden="true" />
+                <span>Reset Workspace</span>
+              </>
+            ) : (
+              <>
+                <Play size={12.5} aria-hidden="true" />
+                <span>Simulate Simultaneous Claim</span>
+              </>
+            )}
+          </button>
+
+          <span style={{ fontSize: '12px', color: '#7C808B' }}>
+            Compare-And-Swap ticket locking
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   02. SMARTTOUR — Sunlit Kerala Topographic Map + Flighty White Itinerary
+============================================================================ */
+const KERALA_DAYS = {
+  1: {
+    routeTitle: 'Kochi -> Munnar · 128 km',
+    marker: { cx: 196, cy: 76 },
+    pathProgress: 0.66,
+    stops: [
+      { time: '08:30', name: 'Kochi Coastal Start', status: 'Route Ready' },
+      { time: '12:15', name: 'Athirappilly Falls', status: 'Weather Synced' },
+      { time: '16:00', name: 'Munnar Tea Estates', status: 'Cached Offline' },
+    ],
+  },
+  2: {
+    routeTitle: 'Munnar -> Alleppey · 172 km',
+    marker: { cx: 118, cy: 176 },
+    pathProgress: 1,
+    stops: [
+      { time: '08:30', name: 'High Range Descent', status: 'Route Ready' },
+      { time: '12:15', name: 'Kuttanad Backwaters', status: 'Weather Synced' },
+      { time: '16:00', name: 'Alleppey Jetty', status: 'Cached Offline' },
+    ],
+  },
+};
+
+export function SmartTourStageArtifact() {
+  const [day, setDay] = useState(1);
+  const [airplaneMode, setAirplaneMode] = useState(false);
+  const data = KERALA_DAYS[day];
+
+  return (
+    <div className="smarttour-split-grid" style={{ maxWidth: '980px', width: '100%' }}>
+      {/* Left 55%: Animated Vector Kerala Topographic Route Map */}
+      <div className="smarttour-map-card">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            marginBottom: '12px',
+          }}
+        >
+          <span
+            className="font-mono"
+            style={{ fontSize: '11.5px', fontWeight: 500, color: '#14532D' }}
+          >
+            {data.routeTitle}
+          </span>
+          <span
+            style={{
+              fontSize: '11px',
+              padding: '3px 9px',
+              borderRadius: '999px',
+              background: '#DCFCE7',
+              color: '#166534',
+              fontWeight: 500,
+            }}
+          >
+            Western Ghats Corridor
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 280 210"
+          style={{ width: '100%', height: 'auto', display: 'block' }}
+          aria-label="Kerala route map across Kochi, Athirappilly, Munnar, and Alleppey"
+        >
+          {/* Subtle Topographic Contours */}
+          <g fill="none" stroke="rgba(16, 62, 42, 0.11)" strokeWidth="1">
+            <path d="M12,185 C62,155 78,108 118,86 C158,64 218,88 268,42" />
+            <path d="M22,202 C82,168 102,124 148,102 C192,80 232,102 274,64" />
+            <path d="M150,28 C196,42 230,74 260,118" />
+            <path d="M18,74 C54,90 78,118 82,158" />
+          </g>
+
+          {/* Arabian Sea Coastline subtle curve on west */}
+          <path
+            d="M 48 16 C 44 64, 58 112, 72 156 C 80 180, 96 196, 114 205"
+            fill="none"
+            stroke="rgba(14, 116, 144, 0.2)"
+            strokeWidth="2.5"
+          />
+
+          {/* Base Dashed Trail: Kochi -> Athirappilly -> Munnar -> Alleppey */}
+          <path
+            d="M 54 68 Q 92 48 122 58 Q 162 72 196 76 Q 178 134 118 176"
+            fill="none"
+            stroke="rgba(16, 62, 42, 0.24)"
+            strokeWidth="2.5"
+            strokeDasharray="4 4"
+          />
+
+          {/* Active Animated Route Segment */}
+          <Motion.path
+            d="M 54 68 Q 92 48 122 58 Q 162 72 196 76 Q 178 134 118 176"
+            fill="none"
+            stroke="#15803D"
+            strokeWidth="3"
+            strokeLinecap="round"
+            initial={{ pathLength: 0.4 }}
+            animate={{ pathLength: data.pathProgress }}
+            transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
+          />
+
+          {/* Station Pins */}
+          {[
+            { label: 'Kochi', x: 54, y: 68, lx: 46, ly: 55 },
+            { label: 'Athirappilly', x: 122, y: 58, lx: 112, ly: 43 },
+            { label: 'Munnar', x: 196, y: 76, lx: 205, ly: 78 },
+            { label: 'Alleppey', x: 118, y: 176, lx: 132, ly: 180 },
+          ].map((pin) => (
+            <g key={pin.label}>
+              <circle cx={pin.x} cy={pin.y} r="4.5" fill="#FFFFFF" stroke="#15803D" strokeWidth="2.2" />
+              <text
+                x={pin.lx}
+                y={pin.ly}
+                fontSize="10.5"
+                fontWeight="600"
+                fill="#1E3A2F"
+                fontFamily="Plus Jakarta Sans, sans-serif"
+              >
+                {pin.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Animated Traveler Marker */}
+          <Motion.circle
+            cx={data.marker.cx}
+            cy={data.marker.cy}
+            animate={{ cx: data.marker.cx, cy: data.marker.cy }}
+            transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
+            r="7"
+            fill="#16A34A"
+            stroke="#FFFFFF"
+            strokeWidth="2.5"
+          />
+        </svg>
+      </div>
+
+      {/* Right 45%: Daylight Apple/Flighty White Itinerary Card */}
+      <div className="smarttour-itinerary-card">
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            paddingBottom: '12px',
+            borderBottom: '1px solid rgba(13, 14, 18, 0.08)',
+          }}
+        >
+          <span
+            className="font-mono"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '11px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              background: airplaneMode ? '#FEF3C7' : '#ECFDF5',
+              color: airplaneMode ? '#92400E' : '#047857',
+              fontWeight: 500,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {airplaneMode ? <Plane size={12} aria-hidden="true" /> : <Wifi size={12} aria-hidden="true" />}
+            {airplaneMode ? 'Offline · IndexedDB (0ms)' : 'Online · Schema Valid'}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setAirplaneMode((v) => !v)}
+            className="pressable"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              minHeight: '32px',
+              padding: '0 11px',
+              borderRadius: '999px',
+              border: '1px solid rgba(13, 14, 18, 0.12)',
+              background: airplaneMode ? '#0D0E12' : '#FFFFFF',
+              color: airplaneMode ? '#FFFFFF' : '#0D0E12',
+              fontSize: '12px',
+              fontWeight: 500,
+            }}
+          >
+            <Plane size={12} aria-hidden="true" />
+            <span>{airplaneMode ? 'Airplane On' : 'Airplane Mode'}</span>
+          </button>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+          }}
+        >
+          <div className="light-seg" role="group" aria-label="SmartTour route day toggle">
             {[
-              { id: 'active', label: 'Fri 16:30' },
-              { id: 'paused', label: 'Fri 18:30' },
+              { id: 1, label: 'Day 01' },
+              { id: 2, label: 'Day 02' },
             ].map((item) => {
-              const active = slaMode === item.id;
+              const active = day === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSlaMode(item.id)}
-                  className={`glass-seg-btn pressable ${active ? 'active' : ''}`}
+                  onClick={() => setDay(item.id)}
+                  className={`light-seg-btn pressable ${active ? 'active' : ''}`}
                 >
                   {active && (
                     <Motion.span
-                      layoutId="arvo-sla-pill"
-                      className="glass-seg-pill"
+                      layoutId="smarttour-light-day"
+                      className="light-seg-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                     />
                   )}
@@ -250,218 +617,58 @@ export function ArvoStageArtifact() {
               );
             })}
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-/* 02. SmartTour — Flighty / TravelAnimator Style Travel Card */
-const TOUR_DAYS = {
-  1: {
-    subtitle: 'Tea Estates · 128 km',
-    stops: [
-      { time: '08:30', title: 'Depart Kochi Coast along NH 85', tag: 'Route Ready' },
-      { time: '12:15', title: 'Cheeyappara Falls weather checkpoint', tag: 'Clear Sky' },
-      { time: '16:00', title: 'Eravikulam Tea Ridge walk', tag: 'Itinerary Locked' },
-    ],
-  },
-  2: {
-    subtitle: 'High Range -> Backwaters',
-    stops: [
-      { time: '08:30', title: 'Mattupetty summit mist overlook', tag: 'Cached Route' },
-      { time: '12:15', title: 'Local lunch & emergency directory', tag: 'Budget Synced' },
-      { time: '16:00', title: 'Alleppey backwater check-in', tag: 'Offline Ready' },
-    ],
-  },
-};
-
-export function SmartTourStageArtifact() {
-  const [day, setDay] = useState(1);
-  const [offline, setOffline] = useState(false);
-  const activeDay = TOUR_DAYS[day];
-
-  return (
-    <div className="floating-glass-artifact" style={{ maxWidth: '580px' }}>
-      {/* Header + Animated Route Arc */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          marginBottom: '14px',
-        }}
-      >
-        <div>
-          <div className="font-mono" style={{ fontSize: '12px', letterSpacing: '0.06em', color: '#93C5FD' }}>
-            KOCHI &rarr; MUNNAR
-          </div>
-          <div style={{ fontSize: '13px', color: 'rgba(255, 255, 255, 0.7)' }}>
-            {activeDay.subtitle}
-          </div>
+          <span style={{ fontSize: '12px', color: '#7C808B' }}>Dexie Offline Store</span>
         </div>
 
-        <span
-          className="font-mono"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '11.5px',
-            padding: '5px 11px',
-            borderRadius: '999px',
-            background: offline ? 'rgba(16, 185, 129, 0.2)' : 'rgba(96, 165, 250, 0.16)',
-            color: offline ? '#6EE7B7' : '#93C5FD',
-            border: `1px solid ${
-              offline ? 'rgba(52, 211, 153, 0.35)' : 'rgba(96, 165, 250, 0.3)'
-            }`,
-          }}
-        >
-          {offline ? <CloudOff size={12} aria-hidden="true" /> : <Wifi size={12} aria-hidden="true" />}
-          <span>{offline ? 'Offline · Cached Locally' : 'Online · Schema Validated'}</span>
-        </span>
-      </div>
-
-      {/* Animated Curved SVG Travel Arc */}
-      <div style={{ marginBottom: '16px' }}>
-        <svg viewBox="0 0 480 46" style={{ width: '100%', height: '38px', overflow: 'visible' }} aria-hidden="true">
-          <path
-            d="M 12 36 Q 240 -6 468 36"
-            fill="none"
-            stroke="rgba(255,255,255,0.16)"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
-          <Motion.path
-            d="M 12 36 Q 240 -6 468 36"
-            fill="none"
-            stroke="#60A5FA"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            initial={{ pathLength: 0.2 }}
-            animate={{ pathLength: day === 1 ? 0.68 : 1 }}
-            transition={{ duration: 0.75, ease: [0.23, 1, 0.32, 1] }}
-          />
-          <circle cx="12" cy="36" r="4" fill="#FFFFFF" />
-          <Motion.circle
-            cy={day === 1 ? 18 : 36}
-            cx={day === 1 ? 310 : 468}
-            animate={{ cx: day === 1 ? 310 : 468, cy: day === 1 ? 18 : 36 }}
-            transition={{ duration: 0.75, ease: [0.23, 1, 0.32, 1] }}
-            r="5"
-            fill="#60A5FA"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-          />
-        </svg>
-      </div>
-
-      {/* Day Toggle & Timed Itinerary Rows */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '10px',
-          marginBottom: '14px',
-        }}
-      >
-        <div className="glass-seg" role="group" aria-label="SmartTour itinerary day">
-          {[
-            { d: 1, label: 'Day 01' },
-            { d: 2, label: 'Day 02' },
-          ].map((item) => {
-            const active = day === item.d;
-            return (
-              <button
-                key={item.d}
-                type="button"
-                onClick={() => setDay(item.d)}
-                className={`glass-seg-btn pressable ${active ? 'active' : ''}`}
+        <AnimatePresence mode="wait" initial={false}>
+          <Motion.div
+            key={day}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            style={{ display: 'grid', gap: '7px' }}
+          >
+            {data.stops.map((stop) => (
+              <div
+                key={stop.time}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '6px 10px',
+                  padding: '9px 11px',
+                  borderRadius: '11px',
+                  background: '#F8F9FB',
+                  border: '1px solid rgba(13, 14, 18, 0.06)',
+                }}
               >
-                {active && (
-                  <Motion.span
-                    layoutId="smarttour-day-pill"
-                    className="glass-seg-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setOffline((v) => !v)}
-          className="pressable"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '7px',
-            minHeight: '34px',
-            padding: '0 13px',
-            borderRadius: '999px',
-            background: offline ? '#FFFFFF' : 'rgba(255, 255, 255, 0.1)',
-            color: offline ? '#0D0E12' : '#FFFFFF',
-            border: '1px solid rgba(255, 255, 255, 0.18)',
-            fontSize: '12.5px',
-            fontWeight: 500,
-          }}
-        >
-          <CloudOff size={13} aria-hidden="true" />
-          <span>Offline Mode (Dexie · 0ms)</span>
-        </button>
-      </div>
-
-      <AnimatePresence mode="wait" initial={false}>
-        <Motion.div
-          key={day}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-          style={{ display: 'grid', gap: '8px' }}
-        >
-          {activeDay.stops.map((stop) => (
-            <div
-              key={stop.time}
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                gap: '8px 12px',
-                padding: '10px 13px',
-                borderRadius: '12px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.09)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
-                <span className="font-mono" style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)' }}>
-                  {stop.time}
-                </span>
-                <span style={{ fontSize: '13.5px', fontWeight: 500, color: '#FFFFFF' }}>
-                  {stop.title}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <MapPin size={12.5} style={{ color: '#15803D', flexShrink: 0 }} aria-hidden="true" />
+                  <span className="font-mono" style={{ fontSize: '11.5px', color: '#525660' }}>
+                    {stop.time}
+                  </span>
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: '#0D0E12' }}>
+                    {stop.name}
+                  </span>
+                </div>
+                <span className="font-mono" style={{ fontSize: '11px', color: '#525660' }}>
+                  {stop.status}
                 </span>
               </div>
-              <span className="font-mono" style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.62)' }}>
-                {stop.tag}
-              </span>
-            </div>
-          ))}
-        </Motion.div>
-      </AnimatePresence>
+            ))}
+          </Motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
 
-/* 03. Smart Incentive Calculator — Vertical Glow Bars & Retroactive Calculator */
+/* ============================================================================
+   03. SMART INCENTIVE CALCULATOR — Crisp Fintech Daylight Studio
+============================================================================ */
 const SLABS = [
   { id: 1, label: '1–3', min: 1, max: 3, rate: 1000, h: 36 },
   { id: 2, label: '4–7', min: 4, max: 7, rate: 2500, h: 58 },
@@ -479,49 +686,61 @@ export function IncentiveStageArtifact() {
   const jump = nextSlab ? nextSlab.min * nextSlab.rate - payout : 0;
 
   return (
-    <div className="floating-glass-artifact" style={{ display: 'grid', gap: '18px' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-        <div>
-          <div style={{ fontSize: '12.5px', color: 'rgba(255, 255, 255, 0.68)', marginBottom: '2px' }}>
-            {currentSlab.label} Units Tier · ₹{currentSlab.rate.toLocaleString('en-IN')} / car
-          </div>
-          <div
-            className="font-mono tabular-nums"
-            style={{
-              fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
-              fontWeight: 600,
-              letterSpacing: '-0.03em',
-              color: '#FFFFFF',
-            }}
-          >
-            ₹{payout.toLocaleString('en-IN')}
-          </div>
-        </div>
-
+    <div className="incentive-daylight-card">
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+        }}
+      >
+        <span style={{ fontSize: '13px', fontWeight: 600, color: '#0D0E12' }}>
+          Sales Rep Payout Simulator
+        </span>
         <span
           className="font-mono"
           style={{
             fontSize: '11px',
-            padding: '4px 10px',
+            padding: '3px 9px',
             borderRadius: '999px',
-            background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            color: 'rgba(255, 255, 255, 0.78)',
+            background: '#F4F3EE',
+            color: '#525660',
+            border: '1px solid rgba(13, 14, 18, 0.08)',
           }}
         >
-          Independent Product Concept
+          Product Concept
         </span>
       </div>
 
-      {/* 4 Glowing Vertical Glass Bars */}
+      <div>
+        <div
+          className="font-mono tabular-nums"
+          style={{
+            fontSize: 'clamp(1.85rem, 3.2vw, 2.5rem)',
+            fontWeight: 600,
+            letterSpacing: '-0.03em',
+            color: '#0D0E12',
+            lineHeight: 1.1,
+          }}
+        >
+          ₹{payout.toLocaleString('en-IN')}
+        </div>
+        <div style={{ fontSize: '13px', color: '#525660', marginTop: '4px' }}>
+          {currentSlab.label} Cars Tier · ₹{currentSlab.rate.toLocaleString('en-IN')} / car retroactive
+        </div>
+      </div>
+
+      {/* 4 Crisp Vertical Cobalt Slab Bars */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
           alignItems: 'end',
           gap: '10px',
-          height: '124px',
-          padding: '8px 4px 0',
+          height: '128px',
+          paddingTop: '10px',
         }}
       >
         {SLABS.map((slab) => {
@@ -543,18 +762,16 @@ export function IncentiveStageArtifact() {
             >
               <Motion.div
                 animate={{
-                  height: active ? slab.h + 10 : slab.h,
-                  opacity: active ? 1 : 0.45,
+                  height: active ? slab.h + 8 : slab.h,
                 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                 style={{
                   width: '100%',
                   borderRadius: '10px 10px 6px 6px',
                   background: active
-                    ? 'linear-gradient(180deg, rgba(165, 180, 252, 0.92) 0%, rgba(99, 102, 241, 0.58) 100%)'
-                    : 'rgba(255, 255, 255, 0.14)',
-                  border: `1px solid ${active ? 'rgba(199, 210, 254, 0.65)' : 'rgba(255, 255, 255, 0.14)'}`,
-                  boxShadow: active ? '0 0 24px rgba(129, 140, 248, 0.42)' : 'none',
+                    ? 'linear-gradient(180deg, #4F6BFF 0%, #2546F5 100%)'
+                    : '#E8EBF4',
+                  boxShadow: active ? '0 10px 24px -6px rgba(37, 70, 245, 0.38)' : 'none',
                   display: 'flex',
                   alignItems: 'flex-end',
                   justifyContent: 'center',
@@ -566,7 +783,7 @@ export function IncentiveStageArtifact() {
                   style={{
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: active ? '#FFFFFF' : 'rgba(255,255,255,0.7)',
+                    color: active ? '#FFFFFF' : '#525660',
                   }}
                 >
                   ₹{(slab.rate / 1000).toFixed(slab.rate % 1000 ? 1 : 0)}k
@@ -576,7 +793,8 @@ export function IncentiveStageArtifact() {
                 className="font-mono"
                 style={{
                   fontSize: '11px',
-                  color: active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.6)',
+                  color: active ? '#0D0E12' : '#7C808B',
+                  fontWeight: active ? 600 : 400,
                 }}
               >
                 {slab.label}
@@ -586,53 +804,88 @@ export function IncentiveStageArtifact() {
         })}
       </div>
 
-      {/* Tactile Range Slider + Nudge Pill */}
-      <div>
-        <div
+      {/* Stepper + Slider Row */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <button
+          type="button"
+          onClick={() => setUnits((u) => Math.max(1, u - 1))}
+          aria-label="Decrease units sold"
+          className="pressable"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: '12.5px',
-            color: 'rgba(255, 255, 255, 0.72)',
-            marginBottom: '8px',
+            width: '34px',
+            height: '34px',
+            borderRadius: '999px',
+            border: '1px solid rgba(13, 14, 18, 0.14)',
+            background: '#F8F9FB',
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            color: '#0D0E12',
           }}
         >
-          <label htmlFor="stage-incentive-slider">Monthly Units Sold</label>
-          <span className="font-mono tabular-nums">{units} units</span>
-        </div>
+          <Minus size={14} />
+        </button>
+
         <input
-          id="stage-incentive-slider"
+          aria-label="Monthly Units Sold"
           type="range"
           min={1}
           max={15}
           value={units}
           onChange={(e) => setUnits(Number(e.target.value))}
-          className="stage-range-slider"
+          className="daylight-range-slider"
         />
+
+        <button
+          type="button"
+          onClick={() => setUnits((u) => Math.min(15, u + 1))}
+          aria-label="Increase units sold"
+          className="pressable"
+          style={{
+            width: '34px',
+            height: '34px',
+            borderRadius: '999px',
+            border: '1px solid rgba(13, 14, 18, 0.14)',
+            background: '#F8F9FB',
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+            color: '#0D0E12',
+          }}
+        >
+          <Plus size={14} />
+        </button>
+
+        <span
+          className="font-mono tabular-nums"
+          style={{ fontSize: '12.5px', fontWeight: 600, color: '#0D0E12', minWidth: '58px', textAlign: 'right' }}
+        >
+          {units} cars
+        </span>
       </div>
 
+      {/* Human Motivation Nudge Bar */}
       <div
         style={{
+          padding: '10px 14px',
+          borderRadius: '12px',
+          background: nextSlab ? '#ECFDF5' : '#EFF4FF',
+          color: nextSlab ? '#065F46' : '#1E40AF',
           fontSize: '12.5px',
-          padding: '8px 12px',
-          borderRadius: '999px',
-          background: nextSlab ? 'rgba(16, 185, 129, 0.16)' : 'rgba(255, 255, 255, 0.08)',
-          border: `1px solid ${
-            nextSlab ? 'rgba(52, 211, 153, 0.3)' : 'rgba(255, 255, 255, 0.14)'
-          }`,
-          color: nextSlab ? '#6EE7B7' : 'rgba(255, 255, 255, 0.78)',
-          width: 'fit-content',
+          fontWeight: 500,
         }}
       >
         {nextSlab
-          ? `Add ${remaining} ${remaining === 1 ? 'unit' : 'units'} to unlock ₹${nextSlab.rate.toLocaleString('en-IN')}/car (+₹${jump.toLocaleString('en-IN')} jump)`
-          : 'Top bracket unlocked across all sales units.'}
+          ? `${remaining} more ${remaining === 1 ? 'sale' : 'sales'} triggers ₹${nextSlab.rate.toLocaleString('en-IN')}/car retroactively — +₹${jump.toLocaleString('en-IN')} instant jump.`
+          : 'Top slab unlocked — maximum ₹8,000/car applied across all deliveries.'}
       </div>
     </div>
   );
 }
 
-/* 04. CoastGuard AI — Animated Circular SVG Risk Ring & Haversine Telemetry */
+/* ============================================================================
+   04. COASTGUARD AI — Crisp Kochi Shoreline & Vembanad Vector Radar Stage
+============================================================================ */
 function calcRisk({ storm, tide, rain, mangrove }) {
   const v =
     0.3 +
@@ -654,126 +907,200 @@ export function CoastGuardStageArtifact() {
   });
 
   const elevated = score >= 0.4;
-  const r = 42;
+  const r = 34;
   const circumference = 2 * Math.PI * r;
   const strokeDashoffset = circumference * (1 - score);
   const accentColor = elevated ? '#F59E0B' : '#2DD4BF';
 
   return (
-    <div className="floating-glass-artifact" style={{ display: 'grid', gap: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '18px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', width: '104px', height: '104px', flexShrink: 0 }}>
-          <svg viewBox="0 0 104 104" style={{ width: '104px', height: '104px', transform: 'rotate(-90deg)' }}>
-            <circle
-              cx="52"
-              cy="52"
-              r={r}
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.12)"
-              strokeWidth="8"
-            />
-            <Motion.circle
-              cx="52"
-              cy="52"
-              r={r}
-              fill="none"
-              stroke={accentColor}
-              strokeWidth="8"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              animate={{ strokeDashoffset }}
-              transition={{ type: 'spring', stiffness: 180, damping: 24 }}
-            />
-          </svg>
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <span className="font-mono tabular-nums" style={{ fontSize: '20px', fontWeight: 600, color: '#FFFFFF' }}>
-              {score.toFixed(2)}
-            </span>
-            <span className="font-mono" style={{ fontSize: '10px', color: 'rgba(255,255,255,0.62)' }}>
-              / 1.00
-            </span>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gap: '6px', flex: '1 1 180px' }}>
+    <div style={{ width: '100%', display: 'grid', gap: '16px', position: 'relative', zIndex: 2 }}>
+      {/* Crisp Precision Vector Kochi Radar Frame */}
+      <div
+        style={{
+          position: 'relative',
+          borderRadius: '16px',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          background: '#070E16',
+          padding: '12px',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '6px',
+          }}
+        >
+          <span className="font-mono" style={{ fontSize: '10.5px', color: 'rgba(255,255,255,0.62)' }}>
+            KOCHI SHORELINE · 10.0°N, 76.22°E
+          </span>
           <span
             className="font-mono"
             style={{
-              fontSize: '11.5px',
-              fontWeight: 600,
+              fontSize: '10.5px',
+              padding: '2px 8px',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.08)',
               color: accentColor,
-              letterSpacing: '0.04em',
             }}
           >
-            {elevated ? 'HIGH RISK · MONSOON SURGE' : 'MODERATE · BIOSHIELD ACTIVE'}
+            1.2 m/s · Haversine Route
           </span>
-          <div style={{ fontSize: '15px', fontWeight: 500, color: '#FFFFFF' }}>
-            Kochi Coastline Sector (10.0°N, 76.22°E)
-          </div>
-          <div style={{ fontSize: '13px', color: 'rgba(255, 255, 255, 0.68)' }}>
-            2.1m high tide · 180mm rainfall baseline
-          </div>
         </div>
+
+        <svg viewBox="0 0 360 155" style={{ width: '100%', height: 'auto', display: 'block' }}>
+          {/* Subtle Coordinate Grid */}
+          <g stroke="rgba(148, 163, 184, 0.1)" strokeWidth="1">
+            <line x1="0" y1="38" x2="360" y2="38" />
+            <line x1="0" y1="78" x2="360" y2="78" />
+            <line x1="0" y1="118" x2="360" y2="118" />
+            <line x1="90" y1="0" x2="90" y2="155" />
+            <line x1="180" y1="0" x2="180" y2="155" />
+            <line x1="270" y1="0" x2="270" y2="155" />
+          </g>
+
+          {/* Stylized Kochi Coastline & Backwater Channels */}
+          <path
+            d="M 110 0 C 122 36, 134 74, 152 108 C 162 128, 178 142, 198 155 L 360 155 L 360 0 Z"
+            fill="rgba(30, 41, 59, 0.45)"
+          />
+          <path
+            d="M 110 0 C 122 36, 134 74, 152 108 C 162 128, 178 142, 198 155"
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.35)"
+            strokeWidth="2"
+          />
+
+          {/* Radar Sweep Rings centered near coastline impact zone */}
+          <circle cx="136" cy="78" r="38" fill="none" stroke="rgba(148, 163, 184, 0.14)" />
+          <circle cx="136" cy="78" r="68" fill="none" stroke="rgba(148, 163, 184, 0.08)" />
+
+          {/* Contracting Flood-Inundation Contour Polygon */}
+          <Motion.polygon
+            points="66,46 154,32 184,78 156,126 78,114"
+            animate={{
+              scale: bioshield ? 0.44 : 1,
+              fill: bioshield ? 'rgba(45, 212, 191, 0.22)' : 'rgba(245, 158, 11, 0.28)',
+              stroke: accentColor,
+            }}
+            transition={{ type: 'spring', stiffness: 190, damping: 24 }}
+            style={{ transformOrigin: '126px 79px' }}
+            strokeWidth="1.5"
+          />
+
+          {/* Evacuation Haversine Route from Coastal Point to Inland Shelter */}
+          <path
+            d="M 126 79 L 254 58"
+            fill="none"
+            stroke="#6EE7B7"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+            className="svg-route-dash"
+          />
+
+          {/* Coastal Sensor Pin */}
+          <circle cx="126" cy="79" r="5" fill={accentColor} stroke="#070E16" strokeWidth="2" />
+          <text x="58" y="138" fontSize="10" fill="rgba(255,255,255,0.68)" fontFamily="JetBrains Mono, monospace">
+            SURGE ZONE
+          </text>
+
+          {/* Inland Evacuation Shelter Pin */}
+          <circle cx="254" cy="58" r="5" fill="#6EE7B7" stroke="#070E16" strokeWidth="2" />
+          <text x="264" y="62" fontSize="10" fill="#6EE7B7" fontFamily="JetBrains Mono, monospace">
+            SAFE SHELTER
+          </text>
+        </svg>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-        <div className="glass-seg" role="group" aria-label="Mangrove belt selector">
-          {[
-            { id: false, label: '15m Mangrove' },
-            { id: true, label: '50m Bioshield' },
-          ].map((opt) => {
-            const active = bioshield === opt.id;
-            return (
-              <button
-                key={opt.label}
-                type="button"
-                onClick={() => setBioshield(opt.id)}
-                className={`glass-seg-btn pressable ${active ? 'active' : ''}`}
+      {/* Bottom Risk HUD Overlay */}
+      <div className="floating-glass-artifact" style={{ padding: '18px 20px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{ position: 'relative', width: '82px', height: '82px', flexShrink: 0 }}>
+              <svg viewBox="0 0 82 82" style={{ width: '82px', height: '82px', transform: 'rotate(-90deg)' }}>
+                <circle cx="41" cy="41" r={r} fill="none" stroke="rgba(255, 255, 255, 0.12)" strokeWidth="7" />
+                <Motion.circle
+                  cx="41"
+                  cy="41"
+                  r={r}
+                  fill="none"
+                  stroke={accentColor}
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  animate={{ strokeDashoffset }}
+                  transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+                />
+              </svg>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
               >
-                {active && (
-                  <Motion.span
-                    layoutId="coastguard-belt-pill"
-                    className="glass-seg-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                  />
-                )}
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
+                <span className="font-mono tabular-nums" style={{ fontSize: '16.5px', fontWeight: 600, color: '#FFFFFF' }}>
+                  {score.toFixed(2)}
+                </span>
+                <span className="font-mono" style={{ fontSize: '9.5px', color: 'rgba(255,255,255,0.6)' }}>
+                  / 1.00
+                </span>
+              </div>
+            </div>
 
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '7px',
-            fontSize: '12.5px',
-            padding: '6px 12px',
-            borderRadius: '999px',
-            background: 'rgba(255, 255, 255, 0.08)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            color: 'rgba(255, 255, 255, 0.85)',
-          }}
-        >
-          <Shield size={13} style={{ color: accentColor }} aria-hidden="true" />
-          <span className="font-mono">Haversine · 1.2 m/s walk (+5m delay)</span>
+            <div>
+              <div className="font-mono" style={{ fontSize: '11px', fontWeight: 600, color: accentColor }}>
+                {elevated ? 'HIGH RISK · 2.1m TIDE' : 'MODERATE · BIOSHIELD ACTIVE'}
+              </div>
+              <div style={{ fontSize: '13.5px', fontWeight: 500, color: '#FFFFFF', marginTop: '2px' }}>
+                {bioshield ? '50m mangrove cut risk by -0.35' : '15m belt · 180mm rainfall'}
+              </div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: 'rgba(255,255,255,0.64)', marginTop: '3px' }}>
+                <Shield size={12} style={{ color: accentColor }} aria-hidden="true" />
+                <span>+5m alert delay included</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-seg" role="group" aria-label="Mangrove belt width toggle">
+            {[
+              { id: false, label: '15m Mangrove' },
+              { id: true, label: '50m Bioshield' },
+            ].map((opt) => {
+              const active = bioshield === opt.id;
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => setBioshield(opt.id)}
+                  className={`glass-seg-btn pressable ${active ? 'active' : ''}`}
+                >
+                  {active && (
+                    <Motion.span
+                      layoutId="coastguard-radar-pill"
+                      className="glass-seg-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    />
+                  )}
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/* 05. ECU Telemetry TCP Server — 16-Byte Split TCP Packet Bar */
+/* ============================================================================
+   05. ECU TELEMETRY TCP SERVER — Instrument Diagnostics HUD
+============================================================================ */
 const PACKET_CHUNKS = [
   { hex: 'A5', chunk: 1 },
   { hex: '5A', chunk: 1 },
@@ -826,14 +1153,13 @@ export function EcuStageArtifact() {
     return undefined;
   }, [inView]);
 
-  useEffect(() => {
-    return () => timersRef.current.forEach(clearTimeout);
-  }, []);
+  useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
   const verified = phase === 3;
 
   return (
-    <div ref={containerRef} className="floating-glass-artifact" style={{ maxWidth: '680px' }}>
+    <div ref={containerRef} className="floating-glass-artifact" style={{ maxWidth: '720px' }}>
+      {/* Automotive Channel Legend + Replay Control */}
       <div
         style={{
           display: 'flex',
@@ -841,27 +1167,47 @@ export function EcuStageArtifact() {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '10px',
-          marginBottom: '16px',
+          marginBottom: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2
-            size={15}
-            style={{ color: verified ? '#6EE7B7' : 'rgba(255,255,255,0.5)' }}
-            aria-hidden="true"
-          />
-          <span
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+            <CheckCircle2
+              size={14}
+              style={{ color: verified ? '#6EE7B7' : 'rgba(255,255,255,0.5)' }}
+              aria-hidden="true"
+            />
+            <span
+              className="font-mono"
+              style={{ fontSize: '12px', fontWeight: 500, color: verified ? '#6EE7B7' : '#FFFFFF' }}
+            >
+              {verified ? 'XOR 0x3A Verified' : `Stream Chunk ${phase}/3...`}
+            </span>
+          </div>
+
+          <div
             className="font-mono"
             style={{
-              fontSize: '12.5px',
-              fontWeight: 500,
-              color: verified ? '#6EE7B7' : 'rgba(255,255,255,0.8)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              fontSize: '11px',
+              color: 'rgba(255,255,255,0.68)',
             }}
           >
-            {verified
-              ? 'XOR 0x3A Verified · 16B Frame Locked'
-              : `Reassembling TCP Fragment ${phase}/3...`}
-          </span>
+            <span>
+              <i style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 9, background: '#FBBF24', marginRight: 5 }} />
+              RPM
+            </span>
+            <span>
+              <i style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 9, background: '#60A5FA', marginRight: 5 }} />
+              COOLANT
+            </span>
+            <span>
+              <i style={{ display: 'inline-block', width: 6, height: 6, borderRadius: 9, background: '#34D399', marginRight: 5 }} />
+              VOLT
+            </span>
+          </div>
         </div>
 
         <button type="button" onClick={runSequence} className="glass-pill-btn pressable">
@@ -870,7 +1216,7 @@ export function EcuStageArtifact() {
         </button>
       </div>
 
-      {/* 16-byte Wire Row grouped by arrival fragment */}
+      {/* 16-Byte Fragment Wire Bar */}
       <div
         style={{
           display: 'grid',
@@ -887,20 +1233,20 @@ export function EcuStageArtifact() {
             <div
               key={idx}
               style={{
-                padding: '8px 0',
-                borderRadius: '9px',
+                padding: '7px 0',
+                borderRadius: '8px',
                 textAlign: 'center',
                 background: arrived ? tone.bg : 'rgba(255, 255, 255, 0.04)',
                 border: `1px solid ${arrived ? tone.border : 'rgba(255, 255, 255, 0.1)'}`,
-                opacity: arrived ? 1 : 0.35,
+                opacity: arrived ? 1 : 0.34,
                 transform: arrived ? 'translateY(0)' : 'translateY(3px)',
-                transition: 'opacity 180ms var(--ease-out), transform 180ms var(--ease-out), border-color 180ms var(--ease-out)',
+                transition: 'opacity 180ms var(--ease-out), transform 180ms var(--ease-out)',
               }}
             >
-              <div className="font-mono" style={{ fontSize: '12.5px', fontWeight: 500, color: '#FFFFFF' }}>
+              <div className="font-mono" style={{ fontSize: '12px', fontWeight: 500, color: '#FFFFFF' }}>
                 {item.hex}
               </div>
-              <div className="font-mono" style={{ fontSize: '10px', color: arrived ? tone.text : 'rgba(255,255,255,0.5)' }}>
+              <div className="font-mono" style={{ fontSize: '9.5px', color: arrived ? tone.text : 'rgba(255,255,255,0.5)' }}>
                 C{item.chunk}
               </div>
             </div>
@@ -915,12 +1261,12 @@ export function EcuStageArtifact() {
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           gap: '8px',
-          fontSize: '11.5px',
+          fontSize: '11px',
           color: 'rgba(255, 255, 255, 0.65)',
         }}
       >
         <span>C1 [0–4] · C2 [5–10] · C3 [11–15]</span>
-        <span>8 Worker Threads · 50k Packets Clean</span>
+        <span>8 Worker Threads · 50k Packets Verified</span>
       </div>
     </div>
   );

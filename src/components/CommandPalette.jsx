@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Copy, FileText, Search } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Copy, FileText, Search, Sparkles } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
 
-export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOpenCaseStudy }) {
+export default function CommandPalette({
+  onClose,
+  onCopyEmail,
+  emailCopied,
+  onOpenBrief,
+  onCopySummary,
+  onOpenCaseStudy,
+}) {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -10,6 +17,26 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
 
   const items = useMemo(() => {
     const actions = [
+      {
+        id: 'open-brief',
+        label: 'Open 10-Second Evaluator Brief',
+        hint: 'Brief',
+        icon: Sparkles,
+        run: () => {
+          onClose();
+          onOpenBrief();
+        },
+      },
+      {
+        id: 'copy-summary',
+        label: 'Copy 5-Line Summary for Slack / WhatsApp',
+        hint: 'Clipboard',
+        icon: Copy,
+        run: () => {
+          onCopySummary();
+          onClose();
+        },
+      },
       {
         id: 'copy-email',
         label: emailCopied ? 'Email copied to clipboard' : `Copy email (${PROFILE.email})`,
@@ -35,16 +62,13 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
     const projectJumps = PROJECTS.map((p) => ({
       id: `proj-${p.id}`,
       label: `${p.index} ${p.name} — ${p.category}`,
-      hint: onOpenCaseStudy ? 'Inspect' : 'Section',
+      hint: 'Jump',
       icon: ArrowDown,
       run: () => {
         onClose();
-        const target = document.getElementById(p.id);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-        } else if (onOpenCaseStudy) {
-          onOpenCaseStudy(p);
-        }
+        const el = document.getElementById(p.id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        else if (onOpenCaseStudy) onOpenCaseStudy(p);
       },
     }));
 
@@ -57,6 +81,16 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
         run: () => {
           onClose();
           document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+        },
+      },
+      {
+        id: 'jump-thinking',
+        label: 'Jump to Design Philosophy',
+        hint: '#thinking',
+        icon: ArrowDown,
+        run: () => {
+          onClose();
+          document.getElementById('thinking')?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
@@ -112,14 +146,13 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
     ];
 
     return [...actions, ...projectJumps, ...navAndProfiles];
-  }, [emailCopied, onClose, onCopyEmail, onOpenCaseStudy, resumeHref]);
+  }, [emailCopied, onClose, onCopyEmail, onCopySummary, onOpenBrief, onOpenCaseStudy, resumeHref]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
     return items.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q)
+      (item) => item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q)
     );
   }, [items, query]);
 
@@ -179,7 +212,7 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Jump to work, resume, or links..."
+            placeholder="Open brief, jump to project, copy summary..."
             aria-label="Search command menu"
             className="palette-input"
           />
@@ -231,10 +264,7 @@ export default function CommandPalette({ onClose, onCopyEmail, emailCopied, onOp
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
                     <Icon
                       size={15}
-                      style={{
-                        flexShrink: 0,
-                        opacity: isSelected ? 0.95 : 0.6,
-                      }}
+                      style={{ flexShrink: 0, opacity: isSelected ? 0.95 : 0.6 }}
                       aria-hidden="true"
                     />
                     <span
