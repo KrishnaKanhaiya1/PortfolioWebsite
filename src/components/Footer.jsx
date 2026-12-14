@@ -1,190 +1,105 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Check, Copy, FileText, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
-import { playDrawer } from '../utils/sound';
 
-export default function Footer({ onCopyEmail, emailCopied, onOpenBrief }) {
-  const videoRef = useRef(null);
-  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
-  const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
-  const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.playbackRate = 0.6;
-  }, []);
-
-  const links = [
-    { label: 'GitHub', href: PROFILE.github },
-    { label: 'LinkedIn', href: PROFILE.linkedin },
-    { label: 'Codeforces', href: PROFILE.codeforces },
-    { label: 'LeetCode', href: PROFILE.leetcode },
-  ];
-
+export default function Footer({ onCopyEmail, emailCopied, onOpenSummary, onOpenCmd, resumeHref }) {
   return (
-    <footer id="contact" className="cinema-footer">
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        poster={posterSrc}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          opacity: 0.32,
-          pointerEvents: 'none',
-        }}
-      />
+    <footer
+      data-nav-theme="dark"
+      data-testid="obsidian-footer"
+      className="obsidian-footer"
+    >
+      <div className="swiss-rail footer-inner">
+        <div>
+          <div className="hero-status" style={{ color: 'rgba(244, 243, 238, 0.72)' }}>
+            <span className="signal-dot" aria-hidden="true" />
+            <span>OPEN FOR PRODUCT ENGINEERING ROLES &amp; INTERNSHIPS · KOCHI / REMOTE</span>
+          </div>
 
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background: 'radial-gradient(circle at 50% 0%, rgba(7, 8, 11, 0.3), #07080B 86%)',
-        }}
-      />
+          <h2 className="footer-headline">
+            Let&apos;s build software worth keeping open.
+          </h2>
 
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-        <h2 className="footer-headline">Let&apos;s build something people keep open.</h2>
-
-        <p
-          style={{
-            margin: '0 0 34px',
-            maxWidth: '46ch',
-            fontSize: '16.5px',
-            lineHeight: 1.6,
-            color: 'rgba(255, 255, 255, 0.78)',
-          }}
-        >
-          Open to freelance product sprints, full-stack internships, and engineering conversations in
-          Kochi or remote.
-        </p>
-
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '12px 14px',
-          }}
-        >
-          <button
-            type="button"
-            onClick={onCopyEmail}
-            className="pressable"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              minHeight: '46px',
-              padding: '0 22px',
-              borderRadius: '999px',
-              background: '#FFFFFF',
-              color: '#0B0C0E',
-              fontSize: '14.5px',
-              fontWeight: 600,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            {emailCopied ? (
-              <>
-                <Check size={15} style={{ color: '#16A34A' }} aria-hidden="true" />
-                <span>Copied {PROFILE.email}</span>
-              </>
-            ) : (
-              <>
+          <div className="footer-actions">
+            <button
+              type="button"
+              onClick={onCopyEmail}
+              className="btn-tactile btn-paper-pill"
+              data-testid="footer-copy-email"
+            >
+              {emailCopied ? (
+                <Check size={14} color="#065F46" aria-hidden="true" />
+              ) : (
                 <Copy size={14} aria-hidden="true" />
-                <span>{PROFILE.email}</span>
-              </>
-            )}
-          </button>
+              )}
+              <span>{emailCopied ? 'Copied email' : PROFILE.email}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              playDrawer();
-              onOpenBrief();
-            }}
-            className="footer-ghost-btn pressable"
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            <span>Evaluator Brief</span>
-          </button>
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-tactile btn-dark-pill"
+            >
+              <span>Resume (PDF)</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
 
-          <a
-            href={resumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-ghost-btn pressable"
-          >
-            <FileText size={15} aria-hidden="true" />
-            <span>Resume (PDF)</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+            <button
+              type="button"
+              onClick={onOpenSummary}
+              className="btn-tactile btn-dark-pill"
+            >
+              Quick Summary
+            </button>
 
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              gap: '18px',
-              marginLeft: '6px',
-            }}
-          >
-            {links.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pressable"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  minHeight: '38px',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                  color: 'rgba(255, 255, 255, 0.82)',
-                }}
-              >
-                <span>{item.label}</span>
-                <ArrowUpRight size={13.5} aria-hidden="true" />
-              </a>
-            ))}
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-quiet-link"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-quiet-link"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+            <a
+              href={PROFILE.codeforces}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-quiet-link"
+            >
+              <span>Codeforces</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+            <a
+              href={PROFILE.leetcode}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-quiet-link"
+            >
+              <span>LeetCode</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px 24px',
-            marginTop: '64px',
-            paddingTop: '24px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.14)',
-            fontSize: '13.5px',
-            color: 'rgba(255, 255, 255, 0.62)',
-          }}
-        >
-          <span>{PROFILE.name} · B.Tech CSE, CUSAT Kochi</span>
-          <span className="font-mono" style={{ fontSize: '12px' }}>
+        <div className="footer-bottom">
+          <span>Krishna Kanhaiya · B.Tech CSE, CUSAT Kochi</span>
+          <button
+            type="button"
+            onClick={onOpenCmd}
+            style={{ color: 'inherit', fontFamily: 'inherit', fontSize: 'inherit' }}
+          >
             Press ⌘K anywhere
-          </span>
+          </button>
         </div>
       </div>
     </footer>

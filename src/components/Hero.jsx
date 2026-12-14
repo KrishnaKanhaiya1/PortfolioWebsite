@@ -1,187 +1,114 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
-import { playDrawer } from '../utils/sound';
+import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { PROJECT_EDITORIAL } from '../data/editorial';
 
-gsap.registerPlugin(ScrollTrigger);
+const STRIP_NAME_OVERRIDES = {
+  'smart-incentive-calculator': 'Incentive Calc',
+  'ecu-server': 'ECU TCP Server',
+};
 
-export default function Hero({ onCopyEmail, emailCopied, onOpenBrief }) {
-  const heroRef = useRef(null);
-  const stageRef = useRef(null);
-  const videoRef = useRef(null);
-
-  const resumeHref = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
-  const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
-  const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
-
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ctx = gsap.context(() => {
-      if (!reduced) {
-        gsap.from('.hero-line-inner', {
-          y: '105%',
-          duration: 0.85,
-          stagger: 0.1,
-          ease: 'power4.out',
-          delay: 0.12,
-        });
-
-        if (stageRef.current && videoRef.current) {
-          gsap.fromTo(
-            stageRef.current,
-            { scale: 1 },
-            {
-              scale: 1.028,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: stageRef.current,
-                start: 'top 78%',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-
-          gsap.fromTo(
-            videoRef.current,
-            { yPercent: -6 },
-            {
-              yPercent: 6,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: stageRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
-
+export default function Hero({
+  projects,
+  onJumpProject,
+  onExploreWork,
+  onCopyEmail,
+  emailCopied,
+  onOpenSummary,
+  resumeHref,
+}) {
   return (
-    <section id="top" ref={heroRef} className="hero-section">
-      <div className="container">
-        {/* Top Meta Row */}
-        <div className="hero-top-meta">
-          <div className="hero-availability font-mono">
-            <span className="hero-dot" aria-hidden="true" />
-            <span>KOCHI, INDIA · OPEN FOR PRODUCT ENGINEERING &amp; INTERNSHIPS</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              playDrawer();
-              onOpenBrief();
-            }}
-            className="hero-skip-brief pressable"
-          >
-            <span>Skip to 10-Second Evaluator Brief</span>
-            <ArrowRight size={13.5} aria-hidden="true" />
-          </button>
+    <section id="top" className="swiss-rail" aria-label="Introduction">
+      <div className="hero-spec-row">
+        <div className="hero-status">
+          <span className="signal-dot" aria-hidden="true" />
+          <span>KOCHI, INDIA · AVAILABLE FOR PRODUCT ENGINEERING &amp; INTERNSHIPS</span>
         </div>
+        <div className="hero-edu">CUSAT B.TECH CSE &apos;27 · 8.938 CGPA</div>
+      </div>
 
-        {/* Monumental Display Headline with Embedded Live Video Pill Window */}
-        <h1 className="hero-h1">
-          <span className="hero-line-mask">
-            <span className="hero-line-inner">I design &amp; ship</span>
-          </span>
-          <span className="hero-line-mask">
-            <span className="hero-line-inner hero-line-with-pill">
-              <span>high-utility</span>
-              <span className="hero-inline-pill" aria-hidden="true">
-                <video
-                  src={videoSrc}
-                  poster={posterSrc}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                />
-              </span>
-              <span>software.</span>
-            </span>
-          </span>
-        </h1>
+      <div className="hero-composition">
+        <div className="hero-left">
+          <h1 className="hero-title">
+            Software that feels obvious, even when the system isn&apos;t.
+          </h1>
 
-        {/* Clean 12-Column Lower Split */}
-        <div className="hero-lower-grid">
-          <div className="hero-lead-col">
-            <p className="hero-lead">
-              Turning messy real-world workflows into fast, obvious interfaces—backed by
-              deterministic backend and C++ systems.
-            </p>
-          </div>
+          <div className="hero-actions">
+            <button
+              type="button"
+              onClick={onExploreWork}
+              className="btn-tactile btn-obsidian"
+            >
+              <span>Explore Selected Work</span>
+              <ArrowDown size={14} aria-hidden="true" />
+            </button>
 
-          <div className="hero-actions-col">
-            <a href="#playground" className="btn-obsidian pressable">
-              <span>Explore the Dial</span>
-              <ArrowDown size={15} strokeWidth={2} aria-hidden="true" />
-            </a>
+            <button
+              type="button"
+              onClick={onCopyEmail}
+              className="btn-tactile btn-surface"
+              data-testid="hero-copy-email"
+            >
+              {emailCopied ? (
+                <Check size={14} color="#0E9F6E" aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
+              <span>{emailCopied ? 'Copied' : 'Copy Email'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSummary}
+              className="btn-tactile btn-hairline"
+              data-testid="hero-summary-btn"
+            >
+              Quick Summary
+            </button>
 
             <a
               href={resumeHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-hairline pressable"
+              className="btn-link-quiet"
             >
               <span>Resume (PDF)</span>
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
-
-            <button type="button" onClick={onCopyEmail} className="btn-hairline pressable">
-              {emailCopied ? (
-                <>
-                  <Check size={14} style={{ color: '#16A34A' }} aria-hidden="true" />
-                  <span>Copied email</span>
-                </>
-              ) : (
-                <>
-                  <Copy size={13.5} style={{ color: 'var(--ink-secondary)' }} aria-hidden="true" />
-                  <span>{PROFILE.email}</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
 
-        {/* Scroll-Expanding Hero Cinema Frame */}
-        <div className="hero-stage-outer">
-          <div ref={stageRef} className="hero-cinema-stage">
-            <video
-              ref={videoRef}
-              className="hero-video-layer"
-              src={videoSrc}
-              poster={posterSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-            />
-            <div className="stage-vignette" aria-hidden="true" />
-
-            <div className="hero-cinema-footer">
-              <span className="hero-cinema-note">
-                5 shipped systems · Interactive product studio below
-              </span>
-              <a href="#manifesto" className="hero-scroll-cue pressable">
-                <span>Scroll to enter</span>
-                <ArrowDown size={13.5} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+        <div className="hero-right">
+          <p className="hero-intro">
+            I&apos;m Krishna Kanhaiya—a full-stack product engineer building resilient web apps,
+            offline-first AI tools, and C++ systems. I care equally about database locks and the
+            40-millisecond feel of a button.
+          </p>
         </div>
       </div>
+
+      <nav className="hero-index-strip" aria-label="Project index">
+        {projects.map((project) => {
+          const meta = PROJECT_EDITORIAL[project.id];
+          const displayName = STRIP_NAME_OVERRIDES[project.id] || project.name;
+          return (
+            <button
+              key={project.id}
+              type="button"
+              onClick={() => onJumpProject(project.id)}
+              className="hero-index-cell"
+              data-testid={`hero-index-${project.id}`}
+            >
+              <div className="hero-index-top">
+                <span>{project.index}</span>
+                <span className="hero-index-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div>
+                <div className="hero-index-name">{displayName}</div>
+                <div className="hero-index-sub">{meta?.indexLabel}</div>
+              </div>
+            </button>
+          );
+        })}
+      </nav>
     </section>
   );
 }
