@@ -1,5 +1,5 @@
 {
-  "name": "portfolio_link",
+  "name": "krishna_kanhaiya",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "framer-motion": "^12.34.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",

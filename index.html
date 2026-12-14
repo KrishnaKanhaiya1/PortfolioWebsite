@@ -2,9 +2,60 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>portfolio_link</title>
+    <title>Krishna_Kanhaiya</title>
+    <meta
+      name="description"
+      content="Full-Stack Product Developer building fast, polished web & AI products with React, Next.js, TypeScript, Node.js, PostgreSQL, and Gemini AI. B.Tech CSE at CUSAT Kochi · 2× Hackathon Winner."
+    />
+    <meta name="author" content="Krishna Kanhaiya" />
+    <meta name="theme-color" content="#09090B" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- OpenGraph / LinkedIn DM Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/" />
+    <meta property="og:title" content="Krishna Kanhaiya — Full-Stack Product Developer" />
+    <meta
+      property="og:description"
+      content="Building fast, polished web & AI products with React, Next.js, TypeScript, Node.js & PostgreSQL. 2× Hackathon Winner · CUSAT CSE (8.938 CGPA) · Codeforces Specialist."
+    />
+    <meta property="og:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Krishna Kanhaiya — Full-Stack Product Developer" />
+    <meta
+      name="twitter:description"
+      content="Building fast, polished web & AI products with React, Next.js, TypeScript, Node.js & PostgreSQL."
+    />
+    <meta name="twitter:image" content="https://krishnakanhaiya1.github.io/PortfolioWebsite/og-image.png" />
+
+    <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash on load -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('kk-theme');
+          var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
