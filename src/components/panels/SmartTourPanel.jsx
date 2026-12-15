@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence, useInView } from 'motion/react';
 import { MapPin, Pause, Plane, Play, Wifi } from 'lucide-react';
+import { playTick } from '../../utils/sfx';
 
 const KERALA_DAYS = {
   1: {
@@ -13,6 +14,11 @@ const KERALA_DAYS = {
     elevStrokeD: 'M 0,66 C 75,65 115,52 165,46 C 230,38 285,18 400,10',
     elevAreaD: 'M 0,66 C 75,65 115,52 165,46 C 230,38 285,18 400,10 L 400,72 L 0,72 Z',
     elevRangeLabel: '12m → 1,532m',
+    waypoints: [
+      { label: 'Kochi', x: 52, y: 74, at: 0.02 },
+      { label: 'Athirappilly', x: 136, y: 58, at: 0.48 },
+      { label: 'Munnar', x: 242, y: 76, at: 0.96 },
+    ],
     stops: [
       { time: '08:30', name: 'Kochi Coastal Start', status: 'Route Ready' },
       { time: '12:15', name: 'Athirappilly Falls', status: 'Weather Synced' },
@@ -29,6 +35,10 @@ const KERALA_DAYS = {
     elevStrokeD: 'M 0,10 C 85,14 145,36 225,52 C 295,64 345,67 400,68',
     elevAreaD: 'M 0,10 C 85,14 145,36 225,52 C 295,64 345,67 400,68 L 400,72 L 0,72 Z',
     elevRangeLabel: '1,532m → 4m',
+    waypoints: [
+      { label: 'Munnar', x: 242, y: 76, at: 0.02 },
+      { label: 'Alleppey', x: 116, y: 178, at: 0.96 },
+    ],
     stops: [
       { time: '08:30', name: 'High Range Descent', status: 'Route Ready' },
       { time: '12:15', name: 'Kuttanad Backwaters', status: 'Weather Synced' },
@@ -41,8 +51,10 @@ export default function SmartTourPanel() {
   const uid = useId().replace(/:/g, '');
   const clipId = `smarttour-elev-clip-${uid}`;
   const gradId = `smarttour-elev-grad-${uid}`;
+
   const [day, setDay] = useState(1);
   const [airplaneMode, setAirplaneMode] = useState(false);
+  const [scanSweepKey, setScanSweepKey] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [progress, setProgress] = useState(0.35);
   const [pathLength, setPathLength] = useState(210);
@@ -99,6 +111,15 @@ export default function SmartTourPanel() {
   const handleScrub = (e) => {
     setPlaying(false);
     setProgress(Number(e.target.value) / 100);
+  };
+
+  const handleToggleOffline = () => {
+    playTick();
+    setAirplaneMode((prev) => {
+      const next = !prev;
+      if (next) setScanSweepKey((k) => k + 1);
+      return next;
+    });
   };
 
   return (
@@ -163,6 +184,26 @@ export default function SmartTourPanel() {
               strokeDasharray={pathLength}
               strokeDashoffset={pathLength * (1 - progress)}
             />
+
+            {/* Synchronized Waypoint Sonar Ripples */}
+            {data.waypoints.map((wp) => {
+              const delta = Math.abs(progress - wp.at);
+              const passed = progress >= wp.at && delta < 0.14;
+              const ringScale = passed ? 0.5 + (delta / 0.14) * 2.2 : 0;
+              const ringOpacity = passed ? (1 - delta / 0.14) * 0.75 : 0;
+              return passed ? (
+                <circle
+                  key={`ripple-${wp.label}`}
+                  cx={wp.x}
+                  cy={wp.y}
+                  r={8 * ringScale}
+                  fill="none"
+                  stroke="#34D399"
+                  strokeWidth="1.5"
+                  opacity={ringOpacity}
+                />
+              ) : null;
+            })}
 
             {[
               { label: 'Kochi', x: 52, y: 74, lx: 44, ly: 60 },
@@ -235,16 +276,13 @@ export default function SmartTourPanel() {
                 </clipPath>
               </defs>
 
-              {/* Baseline full terrain outline */}
               <path d={data.elevStrokeD} fill="none" stroke="rgba(52, 211, 153, 0.22)" strokeWidth="1.5" />
 
-              {/* Revealed area fill + bright stroke synchronized with progress */}
               <g clipPath={`url(#${clipId})`}>
                 <path d={data.elevAreaD} fill={`url(#${gradId})`} />
                 <path d={data.elevStrokeD} fill="none" stroke="#34D399" strokeWidth="2" />
               </g>
 
-              {/* 1px vertical scanner line */}
               <line
                 data-testid="smarttour-elev-scanner"
                 x1={Math.max(0, Math.min(400, progress * 400))}
@@ -258,10 +296,10 @@ export default function SmartTourPanel() {
             </svg>
           </div>
 
-          <div style={{ marginTop: 6, paddingTop: 8, borderTop: '1px solid rgba(52,211,153,0.16)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ marginTop: 6, paddingTop: 8, borderTop: '1px solid rgba(52,211,153,0.16)', display: 'flex', alignItems: 'center', gap: 10, position: 'relative', zIndex: 10 }}>
             <button
               type="button"
-              onClick={() => setPlaying((p) => !p)}
+              onClick={() => { playTick(); setPlaying((p) => !p); }}
               aria-label={playing ? 'Pause route replay' : 'Play route replay'}
               data-testid="smarttour-play-toggle"
               className="pressable"
@@ -287,8 +325,33 @@ export default function SmartTourPanel() {
           </div>
         </div>
 
-        <div className="smarttour-night-card" style={{ gap: 12, justifyContent: 'flex-start' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingBottom: 12, borderBottom: '1px solid rgba(52,211,153,0.16)' }}>
+        <div
+          className="smarttour-night-card"
+          style={{ gap: 12, justifyContent: 'flex-start', position: 'relative', overflow: 'hidden' }}
+        >
+          {/* Amber Offline Cache Scanline Sweep */}
+          <AnimatePresence>
+            {airplaneMode && scanSweepKey > 0 && (
+              <Motion.div
+                key={scanSweepKey}
+                initial={{ y: '-20%', opacity: 0.9 }}
+                animate={{ y: '140%', opacity: 0 }}
+                transition={{ duration: 0.52, ease: 'easeOut' }}
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  height: 44,
+                  background: 'linear-gradient(180deg, transparent, rgba(245, 158, 11, 0.24), transparent)',
+                  pointerEvents: 'none',
+                  zIndex: 4,
+                }}
+              />
+            )}
+          </AnimatePresence>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingBottom: 12, borderBottom: '1px solid rgba(52,211,153,0.16)', position: 'relative', zIndex: 10 }}>
             <span
               data-testid="smarttour-status-pill"
               className="font-mono"
@@ -301,7 +364,7 @@ export default function SmartTourPanel() {
               }}
             >
               {airplaneMode ? <Plane size={12} aria-hidden="true" /> : <Wifi size={12} aria-hidden="true" />}
-              {airplaneMode ? 'Airplane Mode · IndexedDB 0ms' : 'Online · Zod OK'}
+              {airplaneMode ? 'Offline · IndexedDB (0ms)' : 'Online · Zod OK'}
             </span>
 
             <button
@@ -309,9 +372,22 @@ export default function SmartTourPanel() {
               role="switch"
               aria-checked={airplaneMode}
               data-testid="smarttour-airplane-switch"
-              onClick={() => setAirplaneMode((v) => !v)}
+              onClick={handleToggleOffline}
               className="pressable"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 4px 4px 10px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.16)', background: 'rgba(255,255,255,0.05)', fontSize: 12, color: '#FFFFFF' }}
+              style={{
+                position: 'relative',
+                zIndex: 10,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '4px 4px 4px 10px',
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,0.16)',
+                background: 'rgba(255,255,255,0.05)',
+                fontSize: 12,
+                color: '#FFFFFF',
+              }}
             >
               <span>Offline</span>
               <span aria-hidden="true" style={{ position: 'relative', width: 34, height: 18, borderRadius: 999, background: airplaneMode ? '#F59E0B' : 'rgba(255,255,255,0.2)' }}>
@@ -324,7 +400,7 @@ export default function SmartTourPanel() {
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, position: 'relative', zIndex: 10 }}>
             <div className="seg-dark" role="group" aria-label="SmartTour day toggle">
               {[1, 2].map((d) => {
                 const active = day === d;
@@ -333,6 +409,7 @@ export default function SmartTourPanel() {
                     key={d}
                     type="button"
                     onClick={() => {
+                      playTick();
                       setDay(d);
                       setProgress(0.28);
                     }}

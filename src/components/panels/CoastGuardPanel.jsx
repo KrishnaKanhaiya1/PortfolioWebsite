@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion as Motion } from 'motion/react';
 import { Navigation } from 'lucide-react';
+import { playSuccess, playTick } from '../../utils/sfx';
 
 function calcRisk({ storm, tide, rain, mangrove }) {
   const v =
@@ -172,6 +173,28 @@ export default function CoastGuardPanel() {
       <div className="coastguard-grid">
         <div className="sonar-canvas-box">
           <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} aria-label="Kochi coastal sonar sweep" />
+          {/* Smooth Curved Coastal Bioshield Barrier Arc (stroke-dashoffset draw) */}
+          <svg
+            viewBox="0 0 360 270"
+            preserveAspectRatio="none"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
+            aria-hidden="true"
+          >
+            {bioshield && (
+              <Motion.path
+                data-testid="coastguard-bioshield-arc"
+                d="M 118 68 C 166 96, 174 182, 120 218"
+                fill="none"
+                stroke="#2DD4BF"
+                strokeWidth="3"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 0.95 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                style={{ filter: 'drop-shadow(0 0 8px rgba(45, 212, 191, 0.7))' }}
+              />
+            )}
+          </svg>
           <div className="font-mono" style={{ position: 'absolute', top: 10, left: 12, fontSize: 10.5, color: 'rgba(255,255,255,0.68)' }}>
             KOCHI · 10.0°N, 76.22°E
           </div>
@@ -180,7 +203,7 @@ export default function CoastGuardPanel() {
           </div>
         </div>
 
-        <div style={{ padding: 20, borderRadius: 16, background: 'rgba(13, 21, 34, 0.86)', border: '1px solid rgba(255,255,255,0.12)' }}>
+        <div style={{ padding: 20, borderRadius: 16, background: 'rgba(13, 21, 34, 0.86)', border: '1px solid rgba(255,255,255,0.12)', position: 'relative', zIndex: 10 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <div>
               <div className="font-mono" style={{ fontSize: 11, fontWeight: 600, color: elevated ? '#F59E0B' : '#2DD4BF' }}>
@@ -194,7 +217,7 @@ export default function CoastGuardPanel() {
               </div>
             </div>
 
-            <div className="seg-dark" role="group" aria-label="Mangrove buffer toggle">
+            <div className="seg-dark" role="group" aria-label="Mangrove buffer toggle" style={{ position: 'relative', zIndex: 10 }}>
               {[
                 { id: false, label: '15m Mangrove', testId: 'coastguard-15m' },
                 { id: true, label: '50m Bioshield', testId: 'coastguard-50m' },
@@ -205,7 +228,11 @@ export default function CoastGuardPanel() {
                     key={opt.label}
                     type="button"
                     data-testid={opt.testId}
-                    onClick={() => setBioshield(opt.id)}
+                    onClick={() => {
+                      if (opt.id) playSuccess();
+                      else playTick();
+                      setBioshield(opt.id);
+                    }}
                     className={`seg-dark-btn pressable ${active ? 'active' : ''}`}
                   >
                     {active && (
@@ -235,6 +262,7 @@ export default function CoastGuardPanel() {
                   key={i}
                   data-lit={lit ? 'true' : 'false'}
                   className={`led-cell ${lit ? (elevated ? 'lit-high' : 'lit-mod') : ''}`}
+                  style={{ transitionDelay: `${i * 22}ms` }}
                 />
               );
             })}

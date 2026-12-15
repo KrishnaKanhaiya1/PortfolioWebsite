@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
+import HeroVectorField from './HeroVectorField';
 import MagneticButton from './MagneticButton';
+import { playTick } from '../utils/sfx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +16,30 @@ const CHAPTER_CHIPS = [
   { idx: 4, label: '05 ECU' },
 ];
 
-export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChapter, resumeHref }) {
+function formatKochiTime() {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return '--:--:--';
+  }
+}
+
+export default function Hero({
+  onCopyEmail,
+  emailCopied,
+  onOpenBrief,
+  onJumpChapter,
+  resumeHref,
+  revealSignal,
+}) {
+  const [istTime, setIstTime] = useState(() => formatKochiTime());
+
   const heroRef = useRef(null);
   const fgRef = useRef(null);
   const lightRef = useRef(null);
@@ -26,17 +51,15 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
   const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
 
   useEffect(() => {
+    const id = setInterval(() => setIstTime(formatKochiTime()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return undefined;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-line-inner', {
-        y: '105%',
-        duration: 0.78,
-        stagger: 0.09,
-        ease: 'power4.out',
-      });
-
       const scrollConfig = {
         trigger: heroRef.current,
         start: 'top top',
@@ -119,6 +142,24 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
     };
   }, []);
 
+  // Crisp scale-in + staggered masked headline reveal synced with Intro split-shutter lift
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        fgRef.current,
+        { scale: 1.06 },
+        { scale: 1, duration: 0.72, ease: 'power4.out', clearProps: 'transform' }
+      );
+      gsap.fromTo(
+        '.hero-line-inner',
+        { y: '105%' },
+        { y: '0%', duration: 0.78, stagger: 0.09, ease: 'power4.out' }
+      );
+    }, heroRef);
+    return () => ctx.revert();
+  }, [revealSignal]);
+
   return (
     <section id="top" ref={heroRef} className="hero-section">
       {/* Layer 0: Full-bleed background reel */}
@@ -135,7 +176,10 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
         aria-hidden="true"
       />
 
-      {/* Layer 1: Interactive cursor light field */}
+      {/* Layer 1A: Interactive Magnetic Vector-Tick Field */}
+      <HeroVectorField containerRef={heroRef} />
+
+      {/* Layer 1B: Interactive cursor light field */}
       <div ref={lightRef} className="hero-light-field" aria-hidden="true" />
 
       {/* Layer 2: Foreground editorial composition + docked chapter bar */}
@@ -145,7 +189,13 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
             <span className="hero-pulse-dot" aria-hidden="true" />
             <span>Kochi, India · Open for Product Engineering</span>
           </div>
-          <div className="hero-edu">CUSAT B.Tech CSE &apos;27 · 8.938 CGPA</div>
+          <div className="hero-edu" style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px' }}>
+            <span data-testid="hero-ist-clock" className="tabular-nums" style={{ color: '#9DA3B4' }}>
+              KOCHI IST · {istTime}
+            </span>
+            <span aria-hidden="true" style={{ opacity: 0.4 }}>·</span>
+            <span>CUSAT B.Tech CSE &apos;27 · 8.938 CGPA</span>
+          </div>
         </div>
 
         <div className="hero-center-block">
@@ -156,7 +206,7 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
               </span>
             </span>
             <span className="hero-line-mask">
-              <span ref={line2Ref} className="hero-line-inner">
+              <span ref={line2Ref} className="hero-line-inner hero-kinetic-shimmer">
                 kinetic precision.
               </span>
             </span>
@@ -170,7 +220,7 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
             <MagneticButton>
               <button
                 type="button"
-                onClick={() => onJumpChapter(0)}
+                onClick={() => { playTick(); onJumpChapter(0); }}
                 data-cursor="ENTER"
                 className="btn-luminous pressable"
               >
@@ -199,7 +249,7 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
             <MagneticButton>
               <button
                 type="button"
-                onClick={onOpenBrief}
+                onClick={() => { playTick(); onOpenBrief(); }}
                 className="btn-frosted pressable"
               >
                 10s Brief
@@ -227,7 +277,7 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
               <button
                 key={chip.idx}
                 type="button"
-                onClick={() => onJumpChapter(chip.idx)}
+                onClick={() => { playTick(); onJumpChapter(chip.idx); }}
                 className="portal-chip pressable"
                 data-testid={`hero-chip-${chip.idx}`}
               >

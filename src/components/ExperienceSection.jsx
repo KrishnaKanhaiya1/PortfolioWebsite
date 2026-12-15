@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence } from 'motion/react';
 import { Award, ChevronDown, Code2, Compass } from 'lucide-react';
+import { playTick } from '../utils/sfx';
 
 const LEDGER = [
   {
@@ -77,6 +78,7 @@ export default function ExperienceSection() {
 
   return (
     <section id="background" className="exp-section" aria-label="Experience and Credentials">
+      <div className="horizon-glow-divider" aria-hidden="true" />
       <div className="exp-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 28 }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.85rem, 3.2vw, 2.55rem)', fontWeight: 600, letterSpacing: '-0.035em', color: '#FFFFFF' }}>
@@ -94,7 +96,14 @@ export default function ExperienceSection() {
           onPointerLeave={handleGridPointerLeave}
         >
           {/* Tile 1: Interactive Experience Ledger */}
-          <div ref={(el) => { tileRefs.current[0] = el; }} className="bento-tile bento-span-7 specular-card">
+          <Motion.div
+            ref={(el) => { tileRefs.current[0] = el; }}
+            className="bento-tile bento-span-7 specular-card"
+            initial={{ opacity: 0, y: 32, rotateX: 8 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div>
               <div className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#818CF8', marginBottom: 14 }}>
                 01 · ENGINEERING INTERNSHIPS
@@ -107,7 +116,7 @@ export default function ExperienceSection() {
                     <div key={item.org} className="exp-row">
                       <button
                         type="button"
-                        onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                        onClick={() => { playTick(); setOpenIdx(isOpen ? -1 : idx); }}
                         aria-expanded={isOpen}
                         className="exp-trigger"
                       >
@@ -153,10 +162,17 @@ export default function ExperienceSection() {
                 })}
               </div>
             </div>
-          </div>
+          </Motion.div>
 
           {/* Tile 2: Academic & Algorithmic Signals */}
-          <div ref={(el) => { tileRefs.current[1] = el; }} className="bento-tile bento-span-5 specular-card">
+          <Motion.div
+            ref={(el) => { tileRefs.current[1] = el; }}
+            className="bento-tile bento-span-5 specular-card"
+            initial={{ opacity: 0, y: 32, rotateX: 8 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                 <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#38BDF8' }}>
@@ -184,10 +200,17 @@ export default function ExperienceSection() {
                 ))}
               </div>
             </div>
-          </div>
+          </Motion.div>
 
           {/* Tile 3: National Honors */}
-          <div ref={(el) => { tileRefs.current[2] = el; }} className="bento-tile bento-span-5 specular-card">
+          <Motion.div
+            ref={(el) => { tileRefs.current[2] = el; }}
+            className="bento-tile bento-span-5 specular-card"
+            initial={{ opacity: 0, y: 32, rotateX: 8 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                 <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#10B981' }}>
@@ -214,10 +237,17 @@ export default function ExperienceSection() {
                 ))}
               </ul>
             </div>
-          </div>
+          </Motion.div>
 
           {/* Tile 4: Core Engineering Stack */}
-          <div ref={(el) => { tileRefs.current[3] = el; }} className="bento-tile bento-span-7 specular-card">
+          <Motion.div
+            ref={(el) => { tileRefs.current[3] = el; }}
+            className="bento-tile bento-span-7 specular-card"
+            initial={{ opacity: 0, y: 32, rotateX: 8 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
                 <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#F59E0B' }}>
@@ -243,7 +273,7 @@ export default function ExperienceSection() {
                 ))}
               </div>
             </div>
-          </div>
+          </Motion.div>
         </div>
       </div>
     </section>

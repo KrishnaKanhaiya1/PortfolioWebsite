@@ -1,9 +1,11 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { motion as Motion, AnimatePresence } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
 import { prewarmUrl } from '../utils/prewarm';
+import { playShutter, playTick } from '../utils/sfx';
 import ArvoPanel from './panels/ArvoPanel';
 import SmartTourPanel from './panels/SmartTourPanel';
 import IncentivePanel from './panels/IncentivePanel';
@@ -60,6 +62,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
   const [activeIndex, setActiveIndex] = useState(0);
   const pinRef = useRef(null);
   const trackRef = useRef(null);
+  const bgNumsRef = useRef([]);
   const stRef = useRef(null);
 
   useEffect(() => {
@@ -76,9 +79,19 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
     mm.add('(min-width: 1024px)', () => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const slides = Array.from(track.querySelectorAll('.showcase-slide'));
+      const bgNums = bgNumsRef.current;
 
-      const applyPerspective = (progress) => {
+      const getStepDistance = () => {
+        const first = slides[0];
+        if (!first) return 0;
+        const style = getComputedStyle(track);
+        const gap = parseFloat(style.columnGap || style.gap) || 36;
+        return first.offsetWidth + gap;
+      };
+
+      const applySpatial = (progress) => {
         const continuous = progress * (slides.length - 1);
+        const step = getStepDistance();
         slides.forEach((slide, index) => {
           const d = index - continuous;
           const absD = Math.min(Math.abs(d), 1);
@@ -87,18 +100,19 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
             rotateY: reduced ? 0 : gsap.utils.clamp(-8, 8, -d * 7.5),
             opacity: 1 - absD * 0.48,
           });
+          const numEl = bgNums[index];
+          if (numEl) {
+            gsap.set(numEl, {
+              x: d * step * 0.78,
+              opacity: Math.max(0, 1 - absD * 0.65),
+            });
+          }
         });
       };
 
-      applyPerspective(0);
+      applySpatial(0);
 
-      const getDistance = () => {
-        const first = slides[0];
-        if (!first) return 0;
-        const style = getComputedStyle(track);
-        const gap = parseFloat(style.columnGap || style.gap) || 36;
-        return (first.offsetWidth + gap) * (PROJECTS.length - 1);
-      };
+      const getDistance = () => getStepDistance() * (PROJECTS.length - 1);
 
       const tween = gsap.to(track, {
         x: () => -getDistance(),
@@ -114,7 +128,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
           onUpdate: (self) => {
             const idx = Math.min(PROJECTS.length - 1, Math.max(0, Math.round(self.progress * (PROJECTS.length - 1))));
             setActiveIndex((prev) => (prev === idx ? prev : idx));
-            applyPerspective(self.progress);
+            applySpatial(self.progress);
           },
         },
       });
@@ -123,6 +137,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
       return () => {
         stRef.current = null;
         gsap.set(slides, { clearProps: 'transform,opacity' });
+        gsap.set(bgNums.filter(Boolean), { clearProps: 'transform,opacity' });
       };
     });
 
@@ -181,18 +196,41 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
           style={{ background: activeChamber.aura }}
         />
 
-        {/* Desktop Top Persistent Gallery Chrome */}
+        {/* Desktop Multi-Plane Parallax Numerals (0.78x) */}
+        <div className="showcase-bg-numerals" aria-hidden="true">
+          {PROJECTS.map((proj, index) => (
+            <span
+              key={proj.id}
+              ref={(el) => { bgNumsRef.current[index] = el; }}
+              className="showcase-bg-numeral"
+            >
+              {proj.index}
+            </span>
+          ))}
+        </div>
+
+        {/* Desktop Top Persistent Gallery Chrome with Blurred Spring Swap */}
         <div className="container showcase-topbar">
           <div className="showcase-title-col">
-            <div className="showcase-title-row">
-              <span className="showcase-counter" data-testid="showcase-counter">
-                {activeProject.index} / 05
-              </span>
-              <h2 className="showcase-title" data-testid="showcase-active-title">
-                {activeProject.name}
-              </h2>
-            </div>
-            <p className="showcase-tagline">{SHORT_TAGLINES[activeProject.id]}</p>
+            <AnimatePresence mode="wait" initial={false}>
+              <Motion.div
+                key={activeProject.id}
+                initial={{ opacity: 0, filter: 'blur(4px)', y: 4 }}
+                animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+                exit={{ opacity: 0, filter: 'blur(4px)', y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="showcase-title-row">
+                  <span className="showcase-counter" data-testid="showcase-counter">
+                    {activeProject.index} / 05
+                  </span>
+                  <h2 className="showcase-title" data-testid="showcase-active-title">
+                    {activeProject.name}
+                  </h2>
+                </div>
+                <p className="showcase-tagline">{SHORT_TAGLINES[activeProject.id]}</p>
+              </Motion.div>
+            </AnimatePresence>
           </div>
 
           <div className="showcase-actions">
@@ -222,7 +260,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
             </a>
             <button
               type="button"
-              onClick={() => onOpenCaseStudy(activeProject)}
+              onClick={() => { playShutter(); onOpenCaseStudy(activeProject); }}
               data-cursor="INSPECT ↗"
               data-testid={`desktop-deep-dive-${activeProject.id}`}
               className="showcase-dive-pill pressable"
@@ -277,7 +315,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
                         )}
                         <button
                           type="button"
-                          onClick={() => onOpenCaseStudy(proj)}
+                          onClick={() => { playShutter(); onOpenCaseStudy(proj); }}
                           data-testid={`mobile-deep-dive-${proj.id}`}
                           className="showcase-dive-pill pressable"
                         >
@@ -306,7 +344,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => jumpTo(idx)}
+                  onClick={() => { playTick(); jumpTo(idx); }}
                   data-testid={`filmstrip-chip-${idx}`}
                   className={`filmstrip-chip pressable ${active ? 'is-active' : ''}`}
                 >
@@ -319,7 +357,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
           <div className="showcase-arrows">
             <button
               type="button"
-              onClick={() => jumpTo(activeIndex - 1)}
+              onClick={() => { playTick(); jumpTo(activeIndex - 1); }}
               disabled={activeIndex === 0}
               aria-label="Previous system"
               data-testid="showcase-prev"
@@ -330,7 +368,7 @@ const HorizontalShowcase = forwardRef(function HorizontalShowcase(
             </button>
             <button
               type="button"
-              onClick={() => jumpTo(activeIndex + 1)}
+              onClick={() => { playTick(); jumpTo(activeIndex + 1); }}
               disabled={activeIndex === PROJECTS.length - 1}
               aria-label="Next system"
               data-testid="showcase-next"

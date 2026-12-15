@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion as Motion } from 'motion/react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
+import { playSuccess, playTick } from '../../utils/sfx';
 
 const PACKET = [
   { hex: 'AA', chunk: 1 },
@@ -128,11 +130,15 @@ export default function EcuPanel() {
   const replay = () => {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
+    playTick();
     setPhase(0);
     timersRef.current.push(
       setTimeout(() => setPhase(1), 110),
       setTimeout(() => setPhase(2), 300),
-      setTimeout(() => setPhase(3), 490)
+      setTimeout(() => {
+        setPhase(3);
+        playSuccess();
+      }, 490)
     );
   };
 
@@ -146,14 +152,22 @@ export default function EcuPanel() {
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
       />
 
-      <div className="ecu-glass-hud">
+      <div className="ecu-glass-hud" style={{ position: 'relative' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <CheckCircle2 size={14} color={verified ? '#10B981' : '#6C7284'} aria-hidden="true" />
-              <span data-testid="ecu-xor-status" className="font-mono" style={{ fontSize: 12, fontWeight: 600, color: verified ? '#6EE7B7' : '#FCD34D' }}>
+              <Motion.span
+                key={verified ? 'ok' : `p-${phase}`}
+                initial={verified ? { scale: 1.08, filter: 'brightness(1.4)' } : false}
+                animate={{ scale: 1, filter: 'brightness(1)' }}
+                transition={{ duration: 0.25 }}
+                data-testid="ecu-xor-status"
+                className="font-mono"
+                style={{ fontSize: 12, fontWeight: 600, color: verified ? '#6EE7B7' : '#FCD34D' }}
+              >
                 {verified ? 'XOR 0x3A VERIFIED' : `CHUNK ${phase}/3...`}
-              </span>
+              </Motion.span>
             </span>
 
             <span className="font-mono" style={{ fontSize: 11, color: 'var(--ink-2)', display: 'inline-flex', gap: 10 }}>
@@ -168,11 +182,41 @@ export default function EcuPanel() {
             onClick={replay}
             data-testid="ecu-replay-btn"
             className="btn-luminous pressable"
-            style={{ height: 34, padding: '0 14px', fontSize: 12 }}
+            style={{ height: 34, padding: '0 14px', fontSize: 12, position: 'relative', zIndex: 10 }}
           >
             <RotateCcw size={12} aria-hidden="true" />
             <span>Replay Split Stream</span>
           </button>
+        </div>
+
+        {/* 3 Signal-to-Packet Injection Beams */}
+        <div className="ecu-beam-row" aria-hidden="true">
+          {[
+            { chunk: 1, span: 'beam-c1', color: '#F59E0B' },
+            { chunk: 2, span: 'beam-c2', color: '#638CFF' },
+            { chunk: 3, span: 'beam-c3', color: '#10B981' },
+          ].map((beam) => {
+            const active = phase === beam.chunk;
+            return (
+              <div key={beam.chunk} className={`ecu-beam-slot ${beam.span}`}>
+                {active && (
+                  <Motion.div
+                    initial={{ scaleY: 0, opacity: 0.95 }}
+                    animate={{ scaleY: 1, opacity: 0.35 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{
+                      width: 2,
+                      height: '100%',
+                      margin: '0 auto',
+                      transformOrigin: 'top center',
+                      background: `linear-gradient(180deg, transparent, ${beam.color})`,
+                      boxShadow: `0 0 12px ${beam.color}`,
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="ecu-hex-grid">

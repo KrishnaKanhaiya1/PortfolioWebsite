@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { isSfxEnabled, playTick, subscribeSfx, toggleSfx } from '../utils/sfx';
 
 export default function Navbar({ onOpenCmd, onOpenBrief, onNavigate, resumeHref }) {
   const [progress, setProgress] = useState(0);
+  const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
+
+  useEffect(() => subscribeSfx(setSfxOn), []);
 
   useEffect(() => {
     let rafId = 0;
@@ -83,7 +87,19 @@ export default function Navbar({ onOpenCmd, onOpenBrief, onNavigate, resumeHref 
           <div className="nav-actions">
             <button
               type="button"
-              onClick={onOpenCmd}
+              onClick={() => toggleSfx()}
+              className={`nav-sfx-btn pressable ${sfxOn ? 'is-on' : ''}`}
+              aria-label={sfxOn ? 'Mute UI sound effects' : 'Enable UI sound effects'}
+              aria-pressed={sfxOn}
+              data-testid="nav-sfx-btn"
+            >
+              {sfxOn ? <Volume2 size={13} aria-hidden="true" /> : <VolumeX size={13} aria-hidden="true" />}
+              <span className="nav-sfx-label font-mono">SFX</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { playTick(); onOpenCmd(); }}
               className="nav-kbd pressable"
               aria-label="Open command palette"
               data-testid="nav-cmd-btn"
@@ -93,7 +109,7 @@ export default function Navbar({ onOpenCmd, onOpenBrief, onNavigate, resumeHref 
 
             <button
               type="button"
-              onClick={onOpenBrief}
+              onClick={() => { playTick(); onOpenBrief(); }}
               className="nav-brief-btn pressable"
               data-testid="nav-brief-btn"
             >

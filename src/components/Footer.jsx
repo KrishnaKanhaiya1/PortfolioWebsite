@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Copy, FileText } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, RotateCcw } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import MagneticButton from './MagneticButton';
+import { playTick } from '../utils/sfx';
 
-export default function Footer({ onCopyEmail, emailCopied, onOpenBrief, resumeHref }) {
+export default function Footer({ onCopyEmail, emailCopied, onOpenBrief, onReplayIntro, resumeHref }) {
   const videoRef = useRef(null);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
 
@@ -36,6 +37,7 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief, resumeHr
       }}
       onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
     >
+      <div className="horizon-glow-divider" aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 3 }} />
       <video
         ref={videoRef}
         className="footer-video"
@@ -141,7 +143,33 @@ export default function Footer({ onCopyEmail, emailCopied, onOpenBrief, resumeHr
 
         <div style={{ paddingTop: 22, borderTop: '1px solid var(--hairline)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: 'var(--ink-3)' }}>
           <span>{PROFILE.name} · B.Tech CSE, CUSAT Kochi</span>
-          <span className="font-mono">Press ⌘K anywhere</span>
+
+          <div style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+            {onReplayIntro && (
+              <button
+                type="button"
+                onClick={() => { playTick(); onReplayIntro(); }}
+                data-testid="footer-replay-intro"
+                className="pressable"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '5px 11px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  color: '#CBD5E1',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                }}
+              >
+                <RotateCcw size={11} aria-hidden="true" />
+                <span>Replay Intro</span>
+              </button>
+            )}
+            <span className="font-mono">Press ⌘K anywhere</span>
+          </div>
         </div>
       </div>
     </footer>

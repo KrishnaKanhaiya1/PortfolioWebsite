@@ -20,23 +20,29 @@ export default function CustomCursor() {
 
     let rafId = 0;
 
+    const resolveTargetLabel = (el) => {
+      if (!el || typeof el.closest !== 'function') return '';
+      if (el.closest('.drawer-panel, .drawer-sheet, .modal-card, .modal-daylight-card, .palette-card, [role="dialog"]')) {
+        const explicitCtrl = el.closest('[data-cursor]');
+        return explicitCtrl && explicitCtrl.matches('button, a') ? explicitCtrl.getAttribute('data-cursor') || '' : '';
+      }
+      const hit = el.closest('[data-cursor]');
+      if (!hit) return '';
+      const ctrl = el.closest('button, a, input, select, [role="switch"]');
+      if (ctrl && !ctrl.isSameNode(hit)) return '';
+      return hit.getAttribute('data-cursor') || '';
+    };
+
     const onMove = (e) => {
       targetPos.current.x = e.clientX;
       targetPos.current.y = e.clientY;
       setVisible(true);
+      setLabel(resolveTargetLabel(e.target));
+    };
 
-      if (e.target?.closest?.('.drawer-panel, .modal-card, .cmd-panel, [role="dialog"]')) {
-        setLabel('');
-        return;
-      }
-
-      const hit = e.target?.closest?.('[data-cursor]');
-      const ctrl = e.target?.closest?.('button, a, input, select, [role="switch"]');
-      if (ctrl && (!hit || !ctrl.isSameNode(hit))) {
-        setLabel('');
-        return;
-      }
-      setLabel(hit ? hit.getAttribute('data-cursor') || '' : '');
+    const onScroll = () => {
+      const under = document.elementFromPoint(targetPos.current.x, targetPos.current.y);
+      setLabel(resolveTargetLabel(under));
     };
 
     const onDown = () => setLabel('');
@@ -56,6 +62,8 @@ export default function CustomCursor() {
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('blur', onLeave);
     document.addEventListener('mouseleave', onLeave);
     rafId = requestAnimationFrame(loop);
 
@@ -63,6 +71,8 @@ export default function CustomCursor() {
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('blur', onLeave);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, [enabled]);
@@ -72,6 +82,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
+      data-testid="custom-cursor"
       aria-hidden="true"
       className={`custom-cursor ${visible ? 'is-visible' : ''} ${label ? 'has-label' : ''}`}
     >

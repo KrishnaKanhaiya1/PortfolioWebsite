@@ -7,6 +7,7 @@ import { Check } from 'lucide-react';
 import { PROFILE } from './data/portfolio';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
+import IntroSequence from './components/IntroSequence';
 import Hero from './components/Hero';
 import HorizontalShowcase from './components/HorizontalShowcase';
 import ExperienceSection from './components/ExperienceSection';
@@ -14,12 +15,24 @@ import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
 import EvaluatorBriefModal, { BRIEF_SUMMARY_TEXT } from './components/EvaluatorBriefModal';
 import CommandPalette from './components/CommandPalette';
+import { playSuccess } from './utils/sfx';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const RESUME_HREF = `${import.meta.env.BASE_URL}${PROFILE.resumeFile}`;
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      return sessionStorage.getItem('kk_intro_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const [introRunKey, setIntroRunKey] = useState(0);
+  const [heroRevealSignal, setHeroRevealSignal] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -86,6 +99,7 @@ export default function App() {
 
   const handleCopyEmail = useCallback(() => {
     navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
+    playSuccess();
     setEmailCopied(true);
     setSummaryCopied(false);
     showToast(`Copied ${PROFILE.email}`);
@@ -93,10 +107,19 @@ export default function App() {
 
   const handleCopySummary = useCallback(() => {
     navigator.clipboard?.writeText(BRIEF_SUMMARY_TEXT).catch(() => {});
+    playSuccess();
     setSummaryCopied(true);
     setEmailCopied(false);
     showToast('Copied 5-line summary to clipboard');
   }, [showToast]);
+
+  const handleReplayIntro = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, behavior: 'auto' });
+    setIntroRunKey((k) => k + 1);
+    setShowIntro(true);
+  }, []);
 
   const scrollToY = useCallback((targetY) => {
     if (lenisRef.current) {
@@ -130,6 +153,14 @@ export default function App() {
       <div className="cinema-grain" aria-hidden="true" />
       <CustomCursor />
 
+      {showIntro && (
+        <IntroSequence
+          key={introRunKey}
+          onShutterStart={() => setHeroRevealSignal((s) => s + 1)}
+          onComplete={() => setShowIntro(false)}
+        />
+      )}
+
       <div
         className={`app-shell ${drawerOrBriefOpen ? 'is-scaled-back' : ''}`}
         data-testid="app-shell"
@@ -149,6 +180,7 @@ export default function App() {
             onOpenBrief={() => setBriefOpen(true)}
             onJumpChapter={handleJumpChapter}
             resumeHref={RESUME_HREF}
+            revealSignal={heroRevealSignal}
           />
 
           <HorizontalShowcase
@@ -165,6 +197,7 @@ export default function App() {
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
           onOpenBrief={() => setBriefOpen(true)}
+          onReplayIntro={handleReplayIntro}
           resumeHref={RESUME_HREF}
         />
       </div>
@@ -191,6 +224,7 @@ export default function App() {
         onOpenBrief={() => setBriefOpen(true)}
         onCopyEmail={handleCopyEmail}
         onCopySummary={handleCopySummary}
+        onReplayIntro={handleReplayIntro}
         resumeHref={RESUME_HREF}
       />
 

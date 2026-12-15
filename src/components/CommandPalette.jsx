@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Copy, FileText, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Copy, FileText, RotateCcw, Search, Sparkles } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
 
-export default function CommandPalette({ open, onClose, onJumpChapter, onOpenCaseStudy, onOpenBrief, onCopyEmail, onCopySummary, resumeHref }) {
+export default function CommandPalette({ open, onClose, onJumpChapter, onOpenCaseStudy, onOpenBrief, onCopyEmail, onCopySummary, onReplayIntro, resumeHref }) {
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef(null);
@@ -12,6 +12,7 @@ export default function CommandPalette({ open, onClose, onJumpChapter, onOpenCas
       { id: 'brief', label: 'Open 10s Brief', hint: 'Brief', icon: Sparkles, run: () => { onClose(); onOpenBrief(); } },
       { id: 'summary', label: 'Copy 5-Line Summary for Slack / WhatsApp', hint: 'Copy', icon: Copy, run: () => { onCopySummary(); onClose(); } },
       { id: 'email', label: `Copy Email (${PROFILE.email})`, hint: 'Copy', icon: Copy, run: () => { onCopyEmail(); onClose(); } },
+      ...(onReplayIntro ? [{ id: 'replay-intro', label: 'Replay Intro Sequence ↻', hint: 'Intro', icon: RotateCcw, run: () => { onClose(); onReplayIntro(); } }] : []),
       { id: 'resume', label: 'Open Resume (PDF)', hint: 'PDF', icon: FileText, run: () => { window.open(resumeHref, '_blank', 'noopener,noreferrer'); onClose(); } },
     ];
     const chapters = PROJECTS.map((p, idx) => ({
@@ -35,7 +36,7 @@ export default function CommandPalette({ open, onClose, onJumpChapter, onOpenCas
       { id: 'lc', label: 'LeetCode — 500+ solved', hint: 'Link', icon: ArrowUpRight, run: () => { window.open(PROFILE.leetcode, '_blank', 'noopener,noreferrer'); onClose(); } },
     ];
     return [...actions, ...chapters, ...dives, ...external];
-  }, [onClose, onCopyEmail, onCopySummary, onJumpChapter, onOpenBrief, onOpenCaseStudy, resumeHref]);
+  }, [onClose, onCopyEmail, onCopySummary, onJumpChapter, onOpenBrief, onOpenCaseStudy, onReplayIntro, resumeHref]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
