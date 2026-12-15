@@ -5,7 +5,7 @@ import { playShutter, playTick } from '../utils/sfx';
 const TARGET_NAME = 'KRISHNA KANHAIYA';
 const CIPHER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789//';
 
-function IntroHalfContent({ text, tick1Ok, tick2Ok, reticleRef, laserRef, isBottom }) {
+function IntroDoorContent({ text, reticleRef, laserRef, ticksReady, hideId }) {
   return (
     <div
       style={{
@@ -18,7 +18,7 @@ function IntroHalfContent({ text, tick1Ok, tick2Ok, reticleRef, laserRef, isBott
         pointerEvents: 'none',
       }}
     >
-      {/* Precision SVG Target Reticle (120x120) centered at 50% */}
+      {/* Precision SVG center reticle */}
       <div
         ref={reticleRef}
         style={{
@@ -33,17 +33,15 @@ function IntroHalfContent({ text, tick1Ok, tick2Ok, reticleRef, laserRef, isBott
         }}
       >
         <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
-          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(99, 140, 255, 0.42)" strokeWidth="1" strokeDasharray="4 4" />
-          <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(165, 180, 252, 0.58)" strokeWidth="1" />
-          <path d="M 14 26 L 14 14 L 26 14 M 94 14 L 106 14 L 106 26 M 14 94 L 14 106 L 26 106 M 94 106 L 106 106 L 106 94" fill="none" stroke="#638CFF" strokeWidth="1.5" />
-          <line x1="60" y1="4" x2="60" y2="18" stroke="#A5B4FC" strokeWidth="1" />
-          <line x1="60" y1="102" x2="60" y2="116" stroke="#A5B4FC" strokeWidth="1" />
-          <line x1="4" y1="60" x2="18" y2="60" stroke="#A5B4FC" strokeWidth="1" />
-          <line x1="102" y1="60" x2="116" y2="60" stroke="#A5B4FC" strokeWidth="1" />
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(91, 124, 255, 0.36)" strokeWidth="1" strokeDasharray="3 4" />
+          <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(224, 231, 255, 0.5)" strokeWidth="1" />
+          <path d="M 16 28 L 16 16 L 28 16 M 92 16 L 104 16 L 104 28 M 16 92 L 16 104 L 28 104 M 92 104 L 104 104 L 104 92" fill="none" stroke="#5B7CFF" strokeWidth="1.5" />
+          <line x1="60" y1="4" x2="60" y2="18" stroke="#E0E7FF" strokeWidth="1" />
+          <line x1="60" y1="102" x2="60" y2="116" stroke="#E0E7FF" strokeWidth="1" />
         </svg>
       </div>
 
-      {/* Horizontal 2px luminous seam laser */}
+      {/* 1px horizontal seam laser */}
       <div
         ref={laserRef}
         style={{
@@ -51,56 +49,54 @@ function IntroHalfContent({ text, tick1Ok, tick2Ok, reticleRef, laserRef, isBott
           left: 0,
           right: 0,
           top: '50%',
-          height: 2,
-          marginTop: -1,
-          background: 'linear-gradient(90deg, transparent 0%, #638CFF 20%, #FFFFFF 50%, #638CFF 80%, transparent 100%)',
-          boxShadow: '0 0 24px rgba(99, 140, 255, 0.9)',
+          height: 1,
+          background: 'linear-gradient(90deg, transparent 0%, #5B7CFF 22%, #FFFFFF 50%, #5B7CFF 78%, transparent 100%)',
+          boxShadow: '0 0 22px rgba(91, 124, 255, 0.9)',
           transformOrigin: 'center center',
         }}
       />
 
-      {/* Cipher Scramble Display centered cleanly inside reticle */}
+      {/* Cipher Scramble Display */}
       <div
-        data-testid={isBottom ? undefined : 'intro-scramble-title'}
+        data-testid={hideId ? undefined : 'intro-scramble-title'}
         style={{
           position: 'relative',
           zIndex: 2,
           textAlign: 'center',
           padding: '0 20px',
           fontFamily: 'var(--font-display)',
-          fontSize: 'clamp(1.6rem, 3.6vw, 3.2rem)',
+          fontSize: 'clamp(1.55rem, 3.6vw, 3.1rem)',
           fontWeight: 700,
-          letterSpacing: '0.16em',
+          letterSpacing: '0.18em',
           color: '#FFFFFF',
-          textShadow: '0 0 28px rgba(99, 140, 255, 0.42)',
+          textShadow: '0 0 26px rgba(91, 124, 255, 0.42)',
         }}
       >
         {text}
       </div>
 
-      {/* Sequential Boot Ticks positioned strictly below the 120x120 reticle */}
+      {/* Flanked Mono Telemetry strictly below reticle */}
       <div
         className="font-mono"
         style={{
           position: 'absolute',
-          top: 'calc(50% + 82px)',
+          top: 'calc(50% + 78px)',
           left: 0,
           right: 0,
-          textAlign: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: '8px 24px',
           fontSize: 11,
-          letterSpacing: '0.08em',
-          color: '#638CFF',
-          display: 'grid',
-          gap: 5,
+          letterSpacing: '0.09em',
+          color: '#7D95FF',
+          opacity: ticksReady ? 1 : 0,
+          transition: 'opacity 180ms ease',
           padding: '0 16px',
         }}
       >
-        <div style={{ opacity: tick1Ok ? 1 : 0, transition: 'opacity 140ms ease' }}>
-          [OK] KOCHI · 10.0°N 76.22°E
-        </div>
-        <div style={{ opacity: tick2Ok ? 1 : 0, color: '#A5B4FC', transition: 'opacity 140ms ease' }}>
-          [OK] 5 INTERACTIVE SYSTEMS LOADED
-        </div>
+        <span>10.0°N 76.22°E · KOCHI</span>
+        <span style={{ color: '#A5B4FC' }}>SYSTEMS READY</span>
       </div>
     </div>
   );
@@ -108,13 +104,11 @@ function IntroHalfContent({ text, tick1Ok, tick2Ok, reticleRef, laserRef, isBott
 
 export default function IntroSequence({ onShutterStart, onComplete }) {
   const [text, setText] = useState(TARGET_NAME);
-  const [tick1Ok, setTick1Ok] = useState(false);
-  const [tick2Ok, setTick2Ok] = useState(false);
+  const [ticksReady, setTicksReady] = useState(false);
 
   const overlayRef = useRef(null);
-  const canvasRef = useRef(null);
-  const topShutterRef = useRef(null);
-  const bottomShutterRef = useRef(null);
+  const topDoorRef = useRef(null);
+  const bottomDoorRef = useRef(null);
   const reticleTopRef = useRef(null);
   const reticleBottomRef = useRef(null);
   const laserTopRef = useRef(null);
@@ -130,9 +124,9 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
   }, [onShutterStart, onComplete]);
 
   useEffect(() => {
-    const finishIntro = () => {
+    const finish = () => {
       try {
-        sessionStorage.setItem('kk_intro_seen', '1');
+        sessionStorage.setItem('kk_intro_v2', '1');
       } catch {
         // Ignore sessionStorage restrictions
       }
@@ -148,75 +142,12 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
       if (overlayRef.current) overlayRef.current.style.pointerEvents = 'none';
       gsap.to(overlayRef.current, {
         opacity: 0,
-        duration: 0.16,
+        duration: 0.14,
         ease: 'power2.out',
-        onComplete: finishIntro,
+        onComplete: finish,
       });
     };
 
-    // 60fps Perspective Horizon Grid Canvas
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    let rafGrid = 0;
-    let zOffset = 0;
-
-    const renderGrid = () => {
-      if (!canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      zOffset = (zOffset + 0.032) % 1;
-
-      const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(w, h) * 0.48);
-      glow.addColorStop(0, 'rgba(99, 140, 255, 0.16)');
-      glow.addColorStop(0.5, 'rgba(99, 140, 255, 0.04)');
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = 'rgba(99, 140, 255, 0.28)';
-      ctx.lineWidth = 1;
-
-      const rays = 14;
-      for (let i = -rays; i <= rays; i += 1) {
-        const angle = (i / rays) * Math.PI * 0.48;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.sin(angle) * w, cy + Math.cos(angle) * h);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.sin(angle) * w, cy - Math.cos(angle) * h);
-        ctx.stroke();
-      }
-
-      for (let d = 0; d < 10; d += 1) {
-        const norm = (d + zOffset) / 10;
-        const exp = norm * norm * norm;
-        const spreadY = exp * h * 0.65;
-        ctx.strokeStyle = `rgba(165, 180, 252, ${(0.06 + exp * 0.28).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(0, cy + spreadY);
-        ctx.lineTo(w, cy + spreadY);
-        ctx.moveTo(0, cy - spreadY);
-        ctx.lineTo(w, cy - spreadY);
-        ctx.stroke();
-      }
-
-      rafGrid = requestAnimationFrame(renderGrid);
-    };
-    rafGrid = requestAnimationFrame(renderGrid);
-
-    // Master 1.65s choreography (runs strictly once without restarts)
     let scrambleRaf = 0;
     const tl = gsap.timeline();
     tlRef.current = tl;
@@ -224,106 +155,101 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
     const reticles = [reticleTopRef.current, reticleBottomRef.current];
     const lasers = [laserTopRef.current, laserBottomRef.current];
 
-    gsap.set(reticles, { scale: 1.6, rotate: -45, opacity: 0 });
+    gsap.set(reticles, { scale: 1.5, rotate: -35, opacity: 0 });
     gsap.set(lasers, { scaleX: 0, opacity: 0.95 });
 
-    // Phase A (0.00s -> 0.55s)
+    // 0.00s -> 0.55s: 1px laser + center reticle lock
+    tl.to(
+      lasers,
+      {
+        scaleX: 1,
+        duration: 0.52,
+        ease: 'expo.out',
+      },
+      0
+    );
     tl.to(
       reticles,
       {
         scale: 1,
         rotate: 0,
         opacity: 1,
-        duration: 0.52,
+        duration: 0.54,
         ease: 'power4.out',
       },
       0
     );
 
-    // Phase B (0.45s -> 1.05s)
+    // 0.30s -> 0.90s: cipher scramble resolving into KRISHNA KANHAIYA + telemetry
     tl.call(
       () => {
+        setTicksReady(true);
         const start = performance.now();
-        const duration = 550;
-        const runScramble = (now) => {
-          const t = Math.min(1, (now - start) / duration);
-          const lockedCount = Math.floor(t * TARGET_NAME.length);
-          let out = '';
+        const duration = 560;
+        const step = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          const locked = Math.floor(p * TARGET_NAME.length);
+          let next = '';
           for (let i = 0; i < TARGET_NAME.length; i += 1) {
-            if (TARGET_NAME[i] === ' ') out += ' ';
-            else if (i < lockedCount) out += TARGET_NAME[i];
-            else out += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
+            if (TARGET_NAME[i] === ' ') next += ' ';
+            else if (i < locked) next += TARGET_NAME[i];
+            else next += CIPHER_CHARS[Math.floor(Math.random() * CIPHER_CHARS.length)];
           }
-          setText(out);
-          if (t < 1 && !skippedRef.current) {
-            scrambleRaf = requestAnimationFrame(runScramble);
+          setText(next);
+          if (p < 1 && !skippedRef.current) {
+            scrambleRaf = requestAnimationFrame(step);
           } else {
             setText(TARGET_NAME);
           }
         };
-        scrambleRaf = requestAnimationFrame(runScramble);
+        scrambleRaf = requestAnimationFrame(step);
       },
       null,
-      0.45
+      0.30
     );
 
-    tl.call(() => setTick1Ok(true), null, 0.55);
-    tl.call(() => setTick2Ok(true), null, 0.78);
-
-    tl.to(
-      lasers,
-      {
-        scaleX: 1,
-        duration: 0.48,
-        ease: 'power3.inOut',
-      },
-      0.52
-    );
-
-    // Phase C (1.05s -> 1.65s): Dual Split-Shutter Blast Into Hero
+    // 0.90s -> 1.50s: Split-aperture blast uncovering live LiquidSilkCanvas Hero
     tl.call(
       () => {
         if (skippedRef.current) return;
         if (overlayRef.current) overlayRef.current.style.pointerEvents = 'none';
-        if (canvasRef.current) canvasRef.current.style.opacity = '0';
         playShutter();
         onShutterStartRef.current?.();
       },
       null,
-      1.05
+      0.90
     );
 
     tl.to(
-      topShutterRef.current,
+      topDoorRef.current,
       {
-        yPercent: -105,
-        duration: 0.6,
+        yPercent: -104,
+        duration: 0.60,
         ease: 'expo.inOut',
       },
-      1.05
+      0.90
     );
 
     tl.to(
-      bottomShutterRef.current,
+      bottomDoorRef.current,
       {
-        yPercent: 105,
-        duration: 0.6,
+        yPercent: 104,
+        duration: 0.60,
         ease: 'expo.inOut',
-        onComplete: finishIntro,
+        onComplete: finish,
       },
-      1.05
+      0.90
     );
 
     const host = overlayRef.current;
-    const onKeyDown = () => triggerSkip();
+    const onKey = () => triggerSkip();
     const onClick = () => triggerSkip();
-    window.addEventListener('keydown', onKeyDown, { once: true });
+    window.addEventListener('keydown', onKey, { once: true });
     if (host) host.addEventListener('click', onClick, { once: true });
 
     return () => {
-      cancelAnimationFrame(rafGrid);
       cancelAnimationFrame(scrambleRaf);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKey);
       if (host) host.removeEventListener('click', onClick);
       tl.kill();
     };
@@ -335,7 +261,7 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
       data-testid="intro-sequence"
       role="button"
       tabIndex={0}
-      aria-label="Skip intro animation"
+      aria-label="Skip boot sequence"
       style={{
         position: 'fixed',
         inset: 0,
@@ -344,9 +270,8 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
         userSelect: 'none',
       }}
     >
-      {/* Top Split Shutter */}
       <div
-        ref={topShutterRef}
+        ref={topDoorRef}
         style={{
           position: 'absolute',
           inset: 0,
@@ -356,18 +281,16 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
           willChange: 'transform',
         }}
       >
-        <IntroHalfContent
+        <IntroDoorContent
           text={text}
-          tick1Ok={tick1Ok}
-          tick2Ok={tick2Ok}
           reticleRef={reticleTopRef}
           laserRef={laserTopRef}
+          ticksReady={ticksReady}
         />
       </div>
 
-      {/* Bottom Split Shutter */}
       <div
-        ref={bottomShutterRef}
+        ref={bottomDoorRef}
         style={{
           position: 'absolute',
           inset: 0,
@@ -377,39 +300,21 @@ export default function IntroSequence({ onShutterStart, onComplete }) {
           willChange: 'transform',
         }}
       >
-        <IntroHalfContent
+        <IntroDoorContent
           text={text}
-          tick1Ok={tick1Ok}
-          tick2Ok={tick2Ok}
           reticleRef={reticleBottomRef}
           laserRef={laserBottomRef}
-          isBottom
+          ticksReady={ticksReady}
+          hideId
         />
       </div>
 
-      {/* Live 60fps Perspective Horizon Grid Overlay (renders cleanly over doors at zIndex 1 until 1.05s) */}
-      <canvas
-        ref={canvasRef}
-        data-testid="intro-horizon-canvas"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          zIndex: 1,
-          transition: 'opacity 100ms ease',
-        }}
-      />
-
-      {/* Quiet Skip Hint */}
       <div
         className="font-mono"
         style={{
           position: 'fixed',
           right: 'clamp(16px, 3vw, 32px)',
-          bottom: 'clamp(16px, 3vw, 28px)',
+          bottom: 'clamp(16px, 3vw, 26px)',
           zIndex: 10,
           fontSize: 10.5,
           letterSpacing: '0.08em',

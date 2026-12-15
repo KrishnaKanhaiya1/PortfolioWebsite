@@ -5,11 +5,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
 import { PROFILE } from './data/portfolio';
+import LiquidSilkCanvas from './components/LiquidSilkCanvas';
 import CustomCursor from './components/CustomCursor';
 import Navbar from './components/Navbar';
 import IntroSequence from './components/IntroSequence';
 import Hero from './components/Hero';
-import HorizontalShowcase from './components/HorizontalShowcase';
+import ApertureShowcase from './components/ApertureShowcase';
 import ExperienceSection from './components/ExperienceSection';
 import Footer from './components/Footer';
 import CaseStudyDrawer from './components/CaseStudyDrawer';
@@ -26,17 +27,27 @@ export default function App() {
     if (typeof window === 'undefined') return false;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
     try {
-      return sessionStorage.getItem('kk_intro_seen') !== '1';
+      return sessionStorage.getItem('kk_intro_v2') !== '1';
     } catch {
       return true;
     }
   });
   const [introRunKey, setIntroRunKey] = useState(0);
+  const [introDoorsClosed, setIntroDoorsClosed] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      return sessionStorage.getItem('kk_intro_v2') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [heroRevealSignal, setHeroRevealSignal] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [stageAccent, setStageAccent] = useState('#3B82F6');
+  const [activeWorld, setActiveWorld] = useState('hero');
+  const [stageAccent, setStageAccent] = useState('#5B7CFF');
   const [toastMsg, setToastMsg] = useState('');
   const [emailCopied, setEmailCopied] = useState(false);
   const [summaryCopied, setSummaryCopied] = useState(false);
@@ -113,14 +124,6 @@ export default function App() {
     showToast('Copied 5-line summary to clipboard');
   }, [showToast]);
 
-  const handleReplayIntro = useCallback(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
-    else window.scrollTo({ top: 0, behavior: 'auto' });
-    setIntroRunKey((k) => k + 1);
-    setShowIntro(true);
-  }, []);
-
   const scrollToY = useCallback((targetY) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(targetY, { duration: 0.9 });
@@ -137,7 +140,7 @@ export default function App() {
       }
       const el = document.getElementById(id);
       if (!el) return;
-      const offset = id === 'showcase' ? 0 : -64;
+      const offset = -64;
       const top = el.getBoundingClientRect().top + window.scrollY + offset;
       scrollToY(top);
     },
@@ -148,16 +151,39 @@ export default function App() {
     showcaseRef.current?.jumpTo(idx);
   }, []);
 
+  const handleWorldActive = useCallback((world, accent) => {
+    setActiveWorld(world);
+    if (accent) setStageAccent(accent);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+    else window.scrollTo({ top: 0, behavior: 'auto' });
+    setIntroDoorsClosed(true);
+    setIntroRunKey((k) => k + 1);
+    setShowIntro(true);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
+      {/* Persistent 60fps Domain-Warped Specular Silk GLSL Background */}
+      <LiquidSilkCanvas activeWorld={activeWorld} paused={introDoorsClosed} />
+
       <div className="cinema-grain" aria-hidden="true" />
       <CustomCursor />
 
       {showIntro && (
         <IntroSequence
           key={introRunKey}
-          onShutterStart={() => setHeroRevealSignal((s) => s + 1)}
-          onComplete={() => setShowIntro(false)}
+          onShutterStart={() => {
+            setIntroDoorsClosed(false);
+            setHeroRevealSignal((s) => s + 1);
+          }}
+          onComplete={() => {
+            setIntroDoorsClosed(false);
+            setShowIntro(false);
+          }}
         />
       )}
 
@@ -179,18 +205,19 @@ export default function App() {
             emailCopied={emailCopied}
             onOpenBrief={() => setBriefOpen(true)}
             onJumpChapter={handleJumpChapter}
+            onWorldActive={handleWorldActive}
             resumeHref={RESUME_HREF}
             revealSignal={heroRevealSignal}
           />
 
-          <HorizontalShowcase
+          <ApertureShowcase
             ref={showcaseRef}
             onOpenCaseStudy={setSelectedProject}
             onScrollTo={scrollToY}
-            onAccentChange={setStageAccent}
+            onWorldActive={handleWorldActive}
           />
 
-          <ExperienceSection />
+          <ExperienceSection onWorldActive={handleWorldActive} />
         </main>
 
         <Footer
@@ -198,6 +225,7 @@ export default function App() {
           emailCopied={emailCopied}
           onOpenBrief={() => setBriefOpen(true)}
           onReplayIntro={handleReplayIntro}
+          onWorldActive={handleWorldActive}
           resumeHref={RESUME_HREF}
         />
       </div>

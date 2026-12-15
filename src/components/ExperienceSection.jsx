@@ -1,7 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, ChevronDown, Code2, Compass } from 'lucide-react';
 import { playTick } from '../utils/sfx';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const LEDGER = [
   {
@@ -55,9 +59,23 @@ const STACK_GROUPS = [
   },
 ];
 
-export default function ExperienceSection() {
+export default function ExperienceSection({ onWorldActive }) {
   const [openIdx, setOpenIdx] = useState(0);
+  const sectionRef = useRef(null);
   const tileRefs = useRef([]);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top 60%',
+      end: 'bottom 40%',
+      onEnter: () => onWorldActive?.('experience', '#94A3B8'),
+      onEnterBack: () => onWorldActive?.('experience', '#94A3B8'),
+    });
+    return () => st.kill();
+  }, [onWorldActive]);
 
   const handleGridPointerMove = (e) => {
     tileRefs.current.forEach((el) => {
@@ -77,7 +95,7 @@ export default function ExperienceSection() {
   };
 
   return (
-    <section id="background" className="exp-section" aria-label="Experience and Credentials">
+    <section id="background" ref={sectionRef} className="exp-section" aria-label="Experience and Credentials">
       <div className="horizon-glow-divider" aria-hidden="true" />
       <div className="exp-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 28 }}>

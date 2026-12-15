@@ -147,7 +147,7 @@ export default function SmartTourPanel() {
 
           <svg
             viewBox="0 0 320 198"
-            style={{ width: '100%', maxHeight: 196, height: 'auto', display: 'block' }}
+            style={{ width: '100%', maxHeight: 226, height: 'auto', display: 'block' }}
             aria-label="Kerala night topographic route replay"
           >
             <defs>
