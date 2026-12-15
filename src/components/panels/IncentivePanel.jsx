@@ -3,10 +3,10 @@ import { motion as Motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 
 const SLABS = [
-  { id: 1, label: '1–3', min: 1, max: 3, rate: 1000, h: 36 },
-  { id: 2, label: '4–7', min: 4, max: 7, rate: 2500, h: 60 },
-  { id: 3, label: '8–12', min: 8, max: 12, rate: 5000, h: 90 },
-  { id: 4, label: '13–15', min: 13, max: 15, rate: 8000, h: 120 },
+  { id: 1, label: '1–3', shortRate: '₹1k', min: 1, max: 3, rate: 1000, pct: '28%' },
+  { id: 2, label: '4–7', shortRate: '₹2.5k', min: 4, max: 7, rate: 2500, pct: '50%' },
+  { id: 3, label: '8–12', shortRate: '₹5k', min: 8, max: 12, rate: 5000, pct: '74%' },
+  { id: 4, label: '13–15', shortRate: '₹8k', min: 13, max: 15, rate: 8000, pct: '100%' },
 ];
 
 export default function IncentivePanel() {
@@ -19,104 +19,166 @@ export default function IncentivePanel() {
   const jump = nextSlab ? nextSlab.min * nextSlab.rate - payout : 0;
   const trackFill = `${((units - 1) / 14) * 100}%`;
 
+  const handleCardPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
+  const handleCardPointerLeave = (e) => {
+    e.currentTarget.style.setProperty('--mx', '-999px');
+    e.currentTarget.style.setProperty('--my', '-999px');
+  };
+
   return (
     <div className="panel-inner panel-incentive" data-cursor="SLIDE">
-      <div className="incentive-white-card">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 13.5, fontWeight: 600, color: '#101114' }}>Monthly Dealership Payout</span>
-          <span className="font-mono" style={{ fontSize: 11, padding: '3px 10px', borderRadius: 999, background: '#F3F2EC', color: '#4A4D56', border: '1px solid rgba(16,17,20,0.08)' }}>
-            Product Concept
-          </span>
-        </div>
-
-        <div>
-          <div data-testid="incentive-payout" className="font-mono tabular-nums" style={{ fontSize: 'clamp(2rem, 3.6vw, 2.75rem)', fontWeight: 700, letterSpacing: '-0.04em', lineHeight: 1.05, color: '#101114' }}>
-            ₹{payout.toLocaleString('en-IN')}
-          </div>
-          <div style={{ fontSize: 13, color: '#4A4D56', marginTop: 4 }}>
-            {currentSlab.label} Cars · ₹{currentSlab.rate.toLocaleString('en-IN')} / car retroactive
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', alignItems: 'end', gap: 12, height: 132, paddingTop: 8 }}>
-          {SLABS.map((slab) => {
-            const active = slab.id === currentSlab.id;
-            return (
-              <button
-                key={slab.id}
-                type="button"
-                onClick={() => setUnits(slab.min)}
-                className="pressable"
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%', gap: 6 }}
+      <div
+        className="incentive-dark-card specular-card"
+        data-testid="incentive-dark-card"
+        onPointerMove={handleCardPointerMove}
+        onPointerLeave={handleCardPointerLeave}
+      >
+        <div className="incentive-split">
+          {/* Left Column: Live Payout & Controls */}
+          <div style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#818CF8', fontWeight: 500 }}>
+                RETROACTIVE COMMISSION ENGINE
+              </span>
+              <span
+                className="font-mono"
+                style={{
+                  fontSize: 11,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  color: '#CBD5E1',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                }}
               >
-                <Motion.div
-                  animate={{ height: active ? slab.h + 8 : slab.h }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                  style={{
-                    width: '100%',
-                    borderRadius: '10px 10px 6px 6px',
-                    background: active ? 'linear-gradient(180deg, #638CFF 0%, #2546F5 100%)' : '#E5E7F0',
-                    boxShadow: active ? '0 10px 24px -6px rgba(37, 70, 245, 0.36)' : 'none',
-                    display: 'flex',
-                    alignItems: 'flex-end',
-                    justifyContent: 'center',
-                    paddingBottom: 6,
-                  }}
-                >
-                  <span className="font-mono tabular-nums" style={{ fontSize: 11, fontWeight: 600, color: active ? '#FFFFFF' : '#4A4D56' }}>
-                    ₹{(slab.rate / 1000).toFixed(slab.rate % 1000 ? 1 : 0)}k
-                  </span>
-                </Motion.div>
-                <span className="font-mono" style={{ fontSize: 11, fontWeight: active ? 600 : 400, color: active ? '#101114' : '#6B7280' }}>
-                  {slab.label}
-                </span>
+                Product Concept
+              </span>
+            </div>
+
+            <div>
+              <Motion.div
+                key={payout}
+                initial={{ opacity: 0.72, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.16 }}
+                data-testid="incentive-payout"
+                className="font-mono tabular-nums"
+                style={{
+                  fontSize: 'clamp(2.6rem, 4.4vw, 3.8rem)',
+                  fontWeight: 700,
+                  letterSpacing: '-0.04em',
+                  lineHeight: 1.02,
+                  color: '#FFFFFF',
+                }}
+              >
+                ₹{payout.toLocaleString('en-IN')}
+              </Motion.div>
+              <div style={{ fontSize: 13.5, color: '#9DA3B4', marginTop: 6 }}>
+                Active Tier: {currentSlab.label} Cars · ₹{currentSlab.rate.toLocaleString('en-IN')} / car applied retroactively
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setUnits((u) => Math.max(1, u - 1))}
+                aria-label="Decrease units"
+                className="incentive-glass-btn pressable"
+              >
+                <Minus size={14} />
               </button>
-            );
-          })}
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            onClick={() => setUnits((u) => Math.max(1, u - 1))}
-            aria-label="Decrease units"
-            className="pressable"
-            style={{ width: 34, height: 34, borderRadius: 999, border: '1px solid rgba(16,17,20,0.14)', background: '#F8F9FB', display: 'grid', placeItems: 'center', color: '#101114', flexShrink: 0 }}
-          >
-            <Minus size={14} />
-          </button>
+              <input
+                type="range"
+                min={1}
+                max={15}
+                value={units}
+                onChange={(e) => setUnits(Number(e.target.value))}
+                aria-label="Monthly units sold"
+                className="incentive-range"
+                style={{
+                  background: `linear-gradient(to right, #818CF8 0%, #818CF8 ${trackFill}, rgba(255, 255, 255, 0.14) ${trackFill}, rgba(255, 255, 255, 0.14) 100%)`,
+                }}
+              />
 
-          <input
-            type="range"
-            min={1}
-            max={15}
-            value={units}
-            onChange={(e) => setUnits(Number(e.target.value))}
-            aria-label="Monthly units sold"
-            className="daylight-range"
-            style={{ background: `linear-gradient(to right, #101114 0%, #101114 ${trackFill}, #E5E7EB ${trackFill}, #E5E7EB 100%)` }}
-          />
+              <button
+                type="button"
+                onClick={() => setUnits((u) => Math.min(15, u + 1))}
+                aria-label="Increase units"
+                data-testid="incentive-plus"
+                className="incentive-glass-btn pressable"
+              >
+                <Plus size={14} />
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setUnits((u) => Math.min(15, u + 1))}
-            aria-label="Increase units"
-            data-testid="incentive-plus"
-            className="pressable"
-            style={{ width: 34, height: 34, borderRadius: 999, border: '1px solid rgba(16,17,20,0.14)', background: '#F8F9FB', display: 'grid', placeItems: 'center', color: '#101114', flexShrink: 0 }}
-          >
-            <Plus size={14} />
-          </button>
+              <span className="font-mono tabular-nums" style={{ fontSize: 12.5, fontWeight: 600, color: '#FFFFFF', minWidth: 56, textAlign: 'right' }}>
+                {units} cars
+              </span>
+            </div>
 
-          <span className="font-mono tabular-nums" style={{ fontSize: 12.5, fontWeight: 600, color: '#101114', minWidth: 56, textAlign: 'right' }}>
-            {units} cars
-          </span>
-        </div>
+            <div
+              style={{
+                background: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.30)',
+                color: '#6EE7B7',
+                borderRadius: 12,
+                padding: '12px 14px',
+                fontSize: 13,
+                fontWeight: 500,
+              }}
+            >
+              {nextSlab
+                ? `+${remaining} ${remaining === 1 ? 'sale' : 'sales'} unlocks ₹${nextSlab.rate.toLocaleString('en-IN')}/car retroactively (+₹${jump.toLocaleString('en-IN')} instant jump)`
+                : 'Top tier unlocked — ₹8,000/car applied across all monthly units.'}
+            </div>
+          </div>
 
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: nextSlab ? '#ECFDF5' : '#EFF4FF', color: nextSlab ? '#065F46' : '#1E40AF', fontSize: 12.5, fontWeight: 500 }}>
-          {nextSlab
-            ? `+${remaining} ${remaining === 1 ? 'sale' : 'sales'} unlocks ₹${nextSlab.rate.toLocaleString('en-IN')}/car retroactively · +₹${jump.toLocaleString('en-IN')} jump`
-            : 'Top tier active — ₹8,000/car applied across all units.'}
+          {/* Right Column: 4 Sculpted Translucent Glass Pillars */}
+          <div className="incentive-chart-well">
+            {SLABS.map((slab) => {
+              const active = slab.id === currentSlab.id;
+              return (
+                <button
+                  key={slab.id}
+                  type="button"
+                  onClick={() => setUnits(slab.min)}
+                  className="pillar-col pressable"
+                  data-testid={`incentive-pillar-${slab.id}`}
+                >
+                  <div className="pillar-track">
+                    <div
+                      className={`pillar-glass ${active ? 'is-active' : ''}`}
+                      data-testid={`incentive-pillar-bar-${slab.id}`}
+                      style={{ height: slab.pct }}
+                    >
+                      <span
+                        className="font-mono tabular-nums"
+                        style={{ fontSize: 11, fontWeight: 600, color: active ? '#FFFFFF' : '#E2E8F0' }}
+                      >
+                        {slab.shortRate}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className="font-mono"
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: active ? 600 : 500,
+                      color: active ? '#FFFFFF' : '#CBD5E1',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {slab.label} · {slab.shortRate}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

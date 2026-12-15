@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
-import { PROFILE } from '../data/portfolio';
 import MagneticButton from './MagneticButton';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,11 +16,11 @@ const CHAPTER_CHIPS = [
 
 export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChapter, resumeHref }) {
   const heroRef = useRef(null);
+  const fgRef = useRef(null);
+  const lightRef = useRef(null);
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
-  const portalRef = useRef(null);
   const videoRef = useRef(null);
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
 
   const videoSrc = `${import.meta.env.BASE_URL}videos/hero-reel.mp4`;
   const posterSrc = `${import.meta.env.BASE_URL}videos/posters/hero-reel.webp`;
@@ -38,79 +37,109 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
         ease: 'power4.out',
       });
 
-      if (line1Ref.current && line2Ref.current) {
-        gsap.to(line1Ref.current, {
-          x: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-        gsap.to(line2Ref.current, {
-          x: 26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        });
-      }
+      const scrollConfig = {
+        trigger: heroRef.current,
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.6,
+      };
 
-      if (portalRef.current && videoRef.current) {
-        if (window.innerWidth >= 768) {
-          gsap.fromTo(
-            portalRef.current,
-            { width: '88%' },
-            {
-              width: '100%',
-              ease: 'none',
-              scrollTrigger: {
-                trigger: portalRef.current,
-                start: 'top 78%',
-                end: 'center 28%',
-                scrub: 0.6,
-              },
-            }
-          );
-        }
-
+      if (videoRef.current) {
         gsap.fromTo(
           videoRef.current,
-          { yPercent: -6 },
-          {
-            yPercent: 6,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: portalRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.6,
-            },
-          }
+          { scale: 1 },
+          { scale: 1.14, ease: 'none', scrollTrigger: scrollConfig }
+        );
+      }
+      if (line1Ref.current) {
+        gsap.fromTo(
+          line1Ref.current,
+          { x: 0 },
+          { x: -52, ease: 'none', scrollTrigger: scrollConfig }
+        );
+      }
+      if (line2Ref.current) {
+        gsap.fromTo(
+          line2Ref.current,
+          { x: 0 },
+          { x: 52, ease: 'none', scrollTrigger: scrollConfig }
+        );
+      }
+      if (fgRef.current) {
+        gsap.fromTo(
+          fgRef.current,
+          { opacity: 1 },
+          { opacity: 0.12, ease: 'none', scrollTrigger: scrollConfig }
         );
       }
     }, heroRef);
 
-    return () => ctx.revert();
-  }, []);
+    // Smooth rAF cursor spotlight lerp (0.08)
+    const isFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let rafId = 0;
+    const target = { x: 50, y: 42 };
+    const current = { x: 50, y: 42 };
 
-  const handlePortalPointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setSpot({
-      x: Math.round(((e.clientX - rect.left) / rect.width) * 100),
-      y: Math.round(((e.clientY - rect.top) / rect.height) * 100),
-      active: true,
-    });
-  };
+    const updateSpotlight = () => {
+      current.x += (target.x - current.x) * 0.08;
+      current.y += (target.y - current.y) * 0.08;
+      if (lightRef.current) {
+        lightRef.current.style.setProperty('--hx', `${current.x.toFixed(2)}%`);
+        lightRef.current.style.setProperty('--hy', `${current.y.toFixed(2)}%`);
+      }
+      rafId = requestAnimationFrame(updateSpotlight);
+    };
+
+    const onPointerMove = (e) => {
+      if (!heroRef.current) return;
+      const rect = heroRef.current.getBoundingClientRect();
+      target.x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      target.y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    };
+
+    const onPointerLeave = () => {
+      target.x = 50;
+      target.y = 42;
+    };
+
+    const heroEl = heroRef.current;
+    if (isFine && heroEl) {
+      heroEl.addEventListener('pointermove', onPointerMove, { passive: true });
+      heroEl.addEventListener('pointerleave', onPointerLeave);
+      rafId = requestAnimationFrame(updateSpotlight);
+    }
+
+    return () => {
+      ctx.revert();
+      if (rafId) cancelAnimationFrame(rafId);
+      if (heroEl) {
+        heroEl.removeEventListener('pointermove', onPointerMove);
+        heroEl.removeEventListener('pointerleave', onPointerLeave);
+      }
+    };
+  }, []);
 
   return (
     <section id="top" ref={heroRef} className="hero-section">
-      <div className="container">
+      {/* Layer 0: Full-bleed background reel */}
+      <video
+        ref={videoRef}
+        className="hero-bg-video hero-portal-video"
+        src={videoSrc}
+        poster={posterSrc}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      />
+
+      {/* Layer 1: Interactive cursor light field */}
+      <div ref={lightRef} className="hero-light-field" aria-hidden="true" />
+
+      {/* Layer 2: Foreground editorial composition + docked chapter bar */}
+      <div ref={fgRef} className="hero-fg">
         <div className="hero-meta-row">
           <div className="hero-avail">
             <span className="hero-pulse-dot" aria-hidden="true" />
@@ -119,20 +148,20 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
           <div className="hero-edu">CUSAT B.Tech CSE &apos;27 · 8.938 CGPA</div>
         </div>
 
-        <h1 className="hero-h1">
-          <span className="hero-line-mask">
-            <span ref={line1Ref} className="hero-line-inner">
-              Software with
+        <div className="hero-center-block">
+          <h1 className="hero-h1">
+            <span className="hero-line-mask">
+              <span ref={line1Ref} className="hero-line-inner">
+                Software with
+              </span>
             </span>
-          </span>
-          <span className="hero-line-mask">
-            <span ref={line2Ref} className="hero-line-inner">
-              kinetic precision.
+            <span className="hero-line-mask">
+              <span ref={line2Ref} className="hero-line-inner">
+                kinetic precision.
+              </span>
             </span>
-          </span>
-        </h1>
+          </h1>
 
-        <div className="hero-sub-row">
           <p className="hero-subcaption">
             Full-stack product engineer crafting resilient web apps, offline AI tools, and C++ systems.
           </p>
@@ -192,56 +221,24 @@ export default function Hero({ onCopyEmail, emailCopied, onOpenBrief, onJumpChap
           </div>
         </div>
 
-        <div className="hero-portal-outer">
-          <div
-            ref={portalRef}
-            className="hero-portal"
-            data-cursor="PLAY"
-            onPointerMove={handlePortalPointerMove}
-            onPointerLeave={() => setSpot((s) => ({ ...s, active: false }))}
-          >
-            <video
-              ref={videoRef}
-              className="hero-portal-video"
-              src={videoSrc}
-              poster={posterSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden="true"
-            />
-            <div className="hero-portal-vignette" aria-hidden="true" />
-            <div
-              className="hero-portal-spotlight"
-              aria-hidden="true"
-              style={{
-                opacity: spot.active ? 1 : 0,
-                background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(99, 140, 255, 0.20), transparent 65%)`,
-              }}
-            />
-
-            <div className="hero-portal-hud">
-              <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.07em', color: 'rgba(246,247,250,0.78)' }}>
-                5 PLAYABLE SYSTEMS BELOW
-              </span>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {CHAPTER_CHIPS.map((chip) => (
-                  <button
-                    key={chip.idx}
-                    type="button"
-                    onClick={() => onJumpChapter(chip.idx)}
-                    className="portal-chip pressable"
-                    data-testid={`hero-chip-${chip.idx}`}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <div className="hero-chapter-bar-wrap">
+          <div className="hero-chapter-bar" role="navigation" aria-label="Jump to interactive project chamber">
+            {CHAPTER_CHIPS.map((chip) => (
+              <button
+                key={chip.idx}
+                type="button"
+                onClick={() => onJumpChapter(chip.idx)}
+                className="portal-chip pressable"
+                data-testid={`hero-chip-${chip.idx}`}
+              >
+                {chip.label}
+              </button>
+            ))}
           </div>
+
+          <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.07em', color: 'rgba(246,247,250,0.62)' }}>
+            SCROLL FOR 5 PLAYABLE CHAMBERS
+          </span>
         </div>
       </div>
     </section>

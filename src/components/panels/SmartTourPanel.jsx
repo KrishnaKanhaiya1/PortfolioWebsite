@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence, useInView } from 'motion/react';
 import { MapPin, Pause, Plane, Play, Wifi } from 'lucide-react';
 
@@ -10,6 +10,9 @@ const KERALA_DAYS = {
     elevEnd: 1532,
     duration: '4h 10m',
     activePathD: 'M 52 74 Q 94 46 136 58 Q 190 74 242 76',
+    elevStrokeD: 'M 0,66 C 75,65 115,52 165,46 C 230,38 285,18 400,10',
+    elevAreaD: 'M 0,66 C 75,65 115,52 165,46 C 230,38 285,18 400,10 L 400,72 L 0,72 Z',
+    elevRangeLabel: '12m → 1,532m',
     stops: [
       { time: '08:30', name: 'Kochi Coastal Start', status: 'Route Ready' },
       { time: '12:15', name: 'Athirappilly Falls', status: 'Weather Synced' },
@@ -23,6 +26,9 @@ const KERALA_DAYS = {
     elevEnd: 4,
     duration: '4h 45m',
     activePathD: 'M 242 76 C 232 132 184 168 116 178',
+    elevStrokeD: 'M 0,10 C 85,14 145,36 225,52 C 295,64 345,67 400,68',
+    elevAreaD: 'M 0,10 C 85,14 145,36 225,52 C 295,64 345,67 400,68 L 400,72 L 0,72 Z',
+    elevRangeLabel: '1,532m → 4m',
     stops: [
       { time: '08:30', name: 'High Range Descent', status: 'Route Ready' },
       { time: '12:15', name: 'Kuttanad Backwaters', status: 'Weather Synced' },
@@ -32,6 +38,9 @@ const KERALA_DAYS = {
 };
 
 export default function SmartTourPanel() {
+  const uid = useId().replace(/:/g, '');
+  const clipId = `smarttour-elev-clip-${uid}`;
+  const gradId = `smarttour-elev-grad-${uid}`;
   const [day, setDay] = useState(1);
   const [airplaneMode, setAirplaneMode] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -117,7 +126,7 @@ export default function SmartTourPanel() {
 
           <svg
             viewBox="0 0 320 198"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
+            style={{ width: '100%', maxHeight: 196, height: 'auto', display: 'block' }}
             aria-label="Kerala night topographic route replay"
           >
             <defs>
@@ -181,7 +190,75 @@ export default function SmartTourPanel() {
             </g>
           </svg>
 
-          <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(52,211,153,0.16)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* Live Synchronized Elevation Profile Curve */}
+          <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(52,211,153,0.12)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 }}>
+              <span className="font-mono" style={{ fontSize: 10, letterSpacing: '0.06em', color: 'rgba(167,243,208,0.68)' }}>
+                ELEVATION PROFILE · {data.elevRangeLabel}
+              </span>
+              <span
+                className="font-mono tabular-nums"
+                data-testid="smarttour-elev-pill"
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  background: 'rgba(16, 185, 129, 0.18)',
+                  color: '#A7F3D0',
+                  border: '1px solid rgba(52, 211, 153, 0.30)',
+                }}
+              >
+                {currentElev.toLocaleString('en-IN')}m
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 400 72"
+              style={{ width: '100%', height: 68, display: 'block' }}
+              data-testid="smarttour-elevation-svg"
+              aria-label="Synchronized Kerala route elevation profile"
+            >
+              <defs>
+                <linearGradient id={gradId} x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.36" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+                </linearGradient>
+                <clipPath id={clipId}>
+                  <rect
+                    data-testid="smarttour-elev-clip-rect"
+                    x="0"
+                    y="0"
+                    width={Math.max(0, Math.min(400, progress * 400))}
+                    height="72"
+                  />
+                </clipPath>
+              </defs>
+
+              {/* Baseline full terrain outline */}
+              <path d={data.elevStrokeD} fill="none" stroke="rgba(52, 211, 153, 0.22)" strokeWidth="1.5" />
+
+              {/* Revealed area fill + bright stroke synchronized with progress */}
+              <g clipPath={`url(#${clipId})`}>
+                <path d={data.elevAreaD} fill={`url(#${gradId})`} />
+                <path d={data.elevStrokeD} fill="none" stroke="#34D399" strokeWidth="2" />
+              </g>
+
+              {/* 1px vertical scanner line */}
+              <line
+                data-testid="smarttour-elev-scanner"
+                x1={Math.max(0, Math.min(400, progress * 400))}
+                y1="4"
+                x2={Math.max(0, Math.min(400, progress * 400))}
+                y2="70"
+                stroke="#A7F3D0"
+                strokeOpacity="0.72"
+                strokeWidth="1"
+              />
+            </svg>
+          </div>
+
+          <div style={{ marginTop: 6, paddingTop: 8, borderTop: '1px solid rgba(52,211,153,0.16)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}

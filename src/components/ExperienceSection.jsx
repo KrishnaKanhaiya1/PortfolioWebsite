@@ -1,9 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion as Motion, AnimatePresence } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
-
-const MARQUEE_CREDENTIALS =
-  "CUSAT B.TECH CSE 8.94 CGPA · 1ST PLACE ZYFER & HACKATHENA · GOOGLE THE BIG CODE SEMI-FINALIST · CODEFORCES SPECIALIST 1422 · NTSE & INSPIRE SCHOLAR · IET SCHOLARSHIP RUNNER-UP · ";
+import { Award, ChevronDown, Code2, Compass } from 'lucide-react';
 
 const LEDGER = [
   {
@@ -29,101 +26,224 @@ const LEDGER = [
     role: 'Web Development Intern',
     period: 'Jun – Jul 2025',
     points: [
-      'Built responsive frontend components and web interfaces during a 2-month internship.',
+      'Built responsive frontend components and web interfaces during a 2-month web development internship.',
     ],
   },
 ];
 
-const HONORS_AND_STACK = [
-  '1st Place · Zyfer & HackAthena',
-  "Google The Big Code '26 Semi-Finalist",
-  'Codeforces Specialist (1422) · 500+ DSA',
-  'IET India Scholarship Rank 2',
-  'NTSE & INSPIRE Scholar · PRMO',
-  'React 19 · Next.js · TypeScript · Node.js · PostgreSQL · Prisma · C++17 · POSIX · Python',
+const SIGNALS = [
+  { label: 'Education', value: "CUSAT B.Tech CSE '27 · 8.938 CGPA" },
+  { label: 'Competitive Programming', value: 'Codeforces Specialist (Max 1422) · 500+ DSA' },
+  { label: 'Scholastic', value: 'NTSE & DST INSPIRE Scholar · PRMO Top 1%' },
+];
+
+const HONORS = [
+  '1st Place — Zyfer National Hackathon & HackAthena',
+  'Semi-Finalist — Google The Big Code 2026',
+  'Runner-Up (Rank 2) — IET India Scholarship Semi-Final',
+];
+
+const STACK_GROUPS = [
+  {
+    title: 'Product, UI & Motion',
+    items: ['React 19', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Motion', 'GSAP'],
+  },
+  {
+    title: 'Backend, Data & Systems',
+    items: ['Node.js', 'Express', 'PostgreSQL', 'Prisma', 'C++17', 'POSIX Sockets', 'Python', 'Docker'],
+  },
 ];
 
 export default function ExperienceSection() {
   const [openIdx, setOpenIdx] = useState(0);
+  const tileRefs = useRef([]);
+
+  const handleGridPointerMove = (e) => {
+    tileRefs.current.forEach((el) => {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  };
+
+  const handleGridPointerLeave = () => {
+    tileRefs.current.forEach((el) => {
+      if (!el) return;
+      el.style.setProperty('--mx', '-999px');
+      el.style.setProperty('--my', '-999px');
+    });
+  };
 
   return (
     <section id="background" className="exp-section" aria-label="Experience and Credentials">
-      <div className="marquee-band" aria-hidden="true">
-        <div className="marquee-track">
-          <span className="marquee-item">{MARQUEE_CREDENTIALS}</span>
-          <span className="marquee-item">{MARQUEE_CREDENTIALS}</span>
-        </div>
-      </div>
-
       <div className="exp-wrap">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.8rem, 3.2vw, 2.5rem)', fontWeight: 600, letterSpacing: '-0.035em', color: '#FFFFFF' }}>
-            Experience &amp; Background
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 28 }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.85rem, 3.2vw, 2.55rem)', fontWeight: 600, letterSpacing: '-0.035em', color: '#FFFFFF' }}>
+            Experience &amp; Credentials
           </h2>
           <span className="font-mono" style={{ fontSize: 12, color: 'var(--ink-2)' }}>
             CUSAT Kochi · B.Tech CSE &apos;27
           </span>
         </div>
 
-        <div>
-          {LEDGER.map((item, idx) => {
-            const isOpen = openIdx === idx;
-            return (
-              <div key={item.org} className="exp-row">
-                <button
-                  type="button"
-                  onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                  aria-expanded={isOpen}
-                  className="exp-trigger"
-                >
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}>
-                    <span style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 600, color: '#FFFFFF' }}>
-                      {item.org}
-                    </span>
-                    <span style={{ fontSize: 14.5, color: 'var(--ink-2)' }}>{item.role}</span>
-                  </div>
-
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                    <span className="font-mono" style={{ fontSize: 12, color: 'var(--ink-3)' }}>{item.period}</span>
-                    <ChevronDown
-                      size={15}
-                      color="var(--ink-2)"
-                      aria-hidden="true"
-                      style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 180ms var(--ease-out)' }}
-                    />
-                  </div>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <Motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                      style={{ overflow: 'hidden' }}
-                    >
-                      <ul style={{ paddingBottom: 18, paddingLeft: 4, display: 'grid', gap: 6 }}>
-                        {item.points.map((pt) => (
-                          <li key={pt} style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>
-                            — {pt}
-                          </li>
-                        ))}
-                      </ul>
-                    </Motion.div>
-                  )}
-                </AnimatePresence>
+        <div
+          className="bento-grid"
+          data-testid="experience-bento-grid"
+          onPointerMove={handleGridPointerMove}
+          onPointerLeave={handleGridPointerLeave}
+        >
+          {/* Tile 1: Interactive Experience Ledger */}
+          <div ref={(el) => { tileRefs.current[0] = el; }} className="bento-tile bento-span-7 specular-card">
+            <div>
+              <div className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#818CF8', marginBottom: 14 }}>
+                01 · ENGINEERING INTERNSHIPS
               </div>
-            );
-          })}
-        </div>
 
-        <div className="honors-pill-row">
-          {HONORS_AND_STACK.map((chip) => (
-            <span key={chip} className="honor-chip">
-              {chip}
-            </span>
-          ))}
+              <div>
+                {LEDGER.map((item, idx) => {
+                  const isOpen = openIdx === idx;
+                  return (
+                    <div key={item.org} className="exp-row">
+                      <button
+                        type="button"
+                        onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                        aria-expanded={isOpen}
+                        className="exp-trigger"
+                      >
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px' }}>
+                          <span style={{ fontFamily: 'var(--font-display)', fontSize: 17.5, fontWeight: 600, color: '#FFFFFF' }}>
+                            {item.org}
+                          </span>
+                          <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{item.role}</span>
+                        </div>
+
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                          <span className="font-mono" style={{ fontSize: 11.5, color: 'var(--ink-3)' }}>{item.period}</span>
+                          <ChevronDown
+                            size={15}
+                            color="var(--ink-2)"
+                            aria-hidden="true"
+                            style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 180ms var(--ease-out)' }}
+                          />
+                        </div>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <Motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                            style={{ overflow: 'hidden' }}
+                          >
+                            <ul style={{ paddingBottom: 14, paddingLeft: 4, display: 'grid', gap: 6 }}>
+                              {item.points.map((pt) => (
+                                <li key={pt} style={{ fontSize: 14, lineHeight: 1.55, color: 'var(--ink-2)' }}>
+                                  — {pt}
+                                </li>
+                              ))}
+                            </ul>
+                          </Motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 2: Academic & Algorithmic Signals */}
+          <div ref={(el) => { tileRefs.current[1] = el; }} className="bento-tile bento-span-5 specular-card">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#38BDF8' }}>
+                  02 · ACADEMIC &amp; ALGORITHMIC
+                </span>
+                <Compass size={14} color="#38BDF8" aria-hidden="true" />
+              </div>
+
+              <div style={{ display: 'grid', gap: 14 }}>
+                {SIGNALS.map((sig) => (
+                  <div
+                    key={sig.label}
+                    style={{
+                      paddingTop: 12,
+                      borderTop: '1px solid var(--hairline)',
+                    }}
+                  >
+                    <div className="font-mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginBottom: 3 }}>
+                      {sig.label}
+                    </div>
+                    <div style={{ fontSize: 14.5, fontWeight: 500, color: '#F6F7FA', lineHeight: 1.4 }}>
+                      {sig.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 3: National Honors */}
+          <div ref={(el) => { tileRefs.current[2] = el; }} className="bento-tile bento-span-5 specular-card">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#10B981' }}>
+                  03 · NATIONAL HONORS
+                </span>
+                <Award size={14} color="#10B981" aria-hidden="true" />
+              </div>
+
+              <ul style={{ display: 'grid', gap: 12 }}>
+                {HONORS.map((honor) => (
+                  <li
+                    key={honor}
+                    style={{
+                      paddingTop: 12,
+                      borderTop: '1px solid var(--hairline)',
+                      fontSize: 14,
+                      lineHeight: 1.45,
+                      color: '#E8ECF6',
+                      fontWeight: 500,
+                    }}
+                  >
+                    {honor}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Tile 4: Core Engineering Stack */}
+          <div ref={(el) => { tileRefs.current[3] = el; }} className="bento-tile bento-span-7 specular-card">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+                <span className="font-mono" style={{ fontSize: 11, letterSpacing: '0.06em', color: '#F59E0B' }}>
+                  04 · CORE ENGINEERING STACK
+                </span>
+                <Code2 size={14} color="#F59E0B" aria-hidden="true" />
+              </div>
+
+              <div style={{ display: 'grid', gap: 18 }}>
+                {STACK_GROUPS.map((grp) => (
+                  <div key={grp.title}>
+                    <div className="font-mono" style={{ fontSize: 11, color: 'var(--ink-3)', marginBottom: 9 }}>
+                      {grp.title}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {grp.items.map((item) => (
+                        <span key={item} className="stack-keycap">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

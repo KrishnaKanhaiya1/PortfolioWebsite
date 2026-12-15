@@ -23,9 +23,12 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [stageAccent, setStageAccent] = useState('#3B82F6');
   const [toastMsg, setToastMsg] = useState('');
   const [emailCopied, setEmailCopied] = useState(false);
   const [summaryCopied, setSummaryCopied] = useState(false);
+
+  const drawerOrBriefOpen = Boolean(selectedProject || briefOpen);
 
   const lenisRef = useRef(null);
   const showcaseRef = useRef(null);
@@ -127,37 +130,44 @@ export default function App() {
       <div className="cinema-grain" aria-hidden="true" />
       <CustomCursor />
 
-      <Navbar
-        onOpenCmd={() => setCmdOpen(true)}
-        onOpenBrief={() => setBriefOpen(true)}
-        onNavigate={handleNavigate}
-        resumeHref={RESUME_HREF}
-      />
-
-      <main>
-        <Hero
-          onCopyEmail={handleCopyEmail}
-          emailCopied={emailCopied}
+      <div
+        className={`app-shell ${drawerOrBriefOpen ? 'is-scaled-back' : ''}`}
+        data-testid="app-shell"
+        style={{ '--stage-accent': stageAccent }}
+      >
+        <Navbar
+          onOpenCmd={() => setCmdOpen(true)}
           onOpenBrief={() => setBriefOpen(true)}
-          onJumpChapter={handleJumpChapter}
+          onNavigate={handleNavigate}
           resumeHref={RESUME_HREF}
         />
 
-        <HorizontalShowcase
-          ref={showcaseRef}
-          onOpenCaseStudy={setSelectedProject}
-          onScrollTo={scrollToY}
+        <main>
+          <Hero
+            onCopyEmail={handleCopyEmail}
+            emailCopied={emailCopied}
+            onOpenBrief={() => setBriefOpen(true)}
+            onJumpChapter={handleJumpChapter}
+            resumeHref={RESUME_HREF}
+          />
+
+          <HorizontalShowcase
+            ref={showcaseRef}
+            onOpenCaseStudy={setSelectedProject}
+            onScrollTo={scrollToY}
+            onAccentChange={setStageAccent}
+          />
+
+          <ExperienceSection />
+        </main>
+
+        <Footer
+          onCopyEmail={handleCopyEmail}
+          emailCopied={emailCopied}
+          onOpenBrief={() => setBriefOpen(true)}
+          resumeHref={RESUME_HREF}
         />
-
-        <ExperienceSection />
-      </main>
-
-      <Footer
-        onCopyEmail={handleCopyEmail}
-        emailCopied={emailCopied}
-        onOpenBrief={() => setBriefOpen(true)}
-        resumeHref={RESUME_HREF}
-      />
+      </div>
 
       <CaseStudyDrawer
         project={selectedProject}
